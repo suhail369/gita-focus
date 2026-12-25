@@ -12,7 +12,10 @@ import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.w3c.dom.Element
 
-/** Fails the build when the finished release manifest holds a permission that the brief does not allow. */
+/**
+ * Fails the build when the finished release manifest holds a permission that the brief does not allow, or a part that
+ * sends reports to Google. The speech library brings both, and an update may bring them back.
+ */
 @CacheableTask
 abstract class VerifyReleaseManifest : DefaultTask() {
 
@@ -37,6 +40,13 @@ abstract class VerifyReleaseManifest : DefaultTask() {
                     forbidden.sorted().joinToString("\n") { "  $it" },
             )
         }
+        val reporting = partsInManifest().filter { it.startsWith(GOOGLE_REPORTING) }
+        if (reporting.isNotEmpty()) {
+            throw GradleException(
+                "The release manifest holds parts that send reports to Google. Remove them in app/src/main/AndroidManifest.xml:\n" +
+                    reporting.sorted().joinToString("\n") { "  $it" },
+            )
+        }
         report.get().asFile.writeText(found.sorted().joinToString("\n", postfix = "\n"))
     }
 
@@ -53,14 +63,25 @@ abstract class VerifyReleaseManifest : DefaultTask() {
     )
 
     /** Covers `uses-permission`, its variants for certain Android versions, and permissions the app defines. */
-    private fun permissionsInManifest(): Set<String> {
+    private fun permissionsInManifest(): Set<String> = elementsInManifest()
+        .filter { it.tagName == "permission" || it.tagName.startsWith("uses-permission") }
+        .map { it.getAttribute("android:name") }
+        .toSet()
+
+    /** Everything Android could start by name: services, receivers, providers and screens. */
+    private fun partsInManifest(): Set<String> = elementsInManifest()
+        .filter { it.tagName in setOf("service", "receiver", "provider", "activity") }
+        .map { it.getAttribute("android:name") }
+        .toSet()
+
+    private fun elementsInManifest(): List<Element> {
         val document = DocumentBuilderFactory.newInstance().newDocumentBuilder()
             .parse(mergedManifest.get().asFile)
         val elements = document.getElementsByTagName("*")
-        return (0 until elements.length)
-            .map { elements.item(it) as Element }
-            .filter { it.tagName == "permission" || it.tagName.startsWith("uses-permission") }
-            .map { it.getAttribute("android:name") }
-            .toSet()
+        return (0 until elements.length).map { elements.item(it) as Element }
+    }
+
+    private companion object {
+        const val GOOGLE_REPORTING = "com.google.android.datatransport"
     }
 }

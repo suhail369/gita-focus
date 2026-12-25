@@ -94,7 +94,7 @@ Kotlin files live in `<module>/src/main/kotlin/gita/pause/<module>/` and tests i
 |---|---|---|
 | project root | `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradle/libs.versions.toml`, `gradlew`, `gradlew.bat`, `gradle/wrapper/`, `.gitignore`, `CLAUDE.md`, `README.md`, and one `build.gradle.kts` in each module | Build setup and house rules |
 | `buildSrc/` | `build.gradle.kts`, `src/main/kotlin/VerifyReleaseManifest.kt` | Fails the build on a forbidden permission |
-| `docs/` | `BRIEF.md`, `ARCHITECTURE.md`, `MILESTONE-1-TEST.md`, `decisions/0001-four-answers-that-change-the-brief.md`, `decisions/0002-finding-the-front-app.md`, `decisions/0003-one-microphone-two-judges.md`, `decisions/0004-google-speech-library.md` | Brief, map of the code, phone test sheet, decisions |
+| `docs/` | `BRIEF.md`, `ARCHITECTURE.md`, `MILESTONE-1-TEST.md`, `decisions/0001-four-answers-that-change-the-brief.md`, `decisions/0002-finding-the-front-app.md`, `decisions/0005-one-microphone-two-judges.md`, `decisions/0004-google-speech-library.md` | Brief, map of the code, phone test sheet, decisions |
 | `content/` | `test-verses.json` | The ten test verses, text from Suhail |
 | `domain/` | `AppEvent`, `Front`, `FrontAppState`, `Passes`, `PauseSituation`, `PauseDecision`, `PauseControl`, `PhoneClock`, `WatcherRecord`, `WatcherMemory`, `OpeningTimes`, `PopUpSwitch` | Blocking rules, no Android |
 | `domain/` | `VerseLanguage`, `TestVerse`, `WordListener`, `Listening`, `Loudness`, `VoiceCheck`, `VerseWords`, `WordMatch`, `ReadingAttempt`, `ReadingScore` | Listening rules, no Android |
@@ -369,7 +369,7 @@ Tasks 7 to 10 do not depend on this one and can go ahead while the overnight tes
 
 ### Task 7: The microphone and Google's word listener
 
-**Files:** create `domain/VerseLanguage.kt`, `domain/WordListener.kt`, `speech/Microphone.kt`, `speech/GoogleWordListener.kt`, the `speech` manifest, `docs/decisions/0003-one-microphone-two-judges.md`, `docs/decisions/0004-google-speech-library.md`; modify the `app` manifest, `buildSrc/src/main/kotlin/VerifyReleaseManifest.kt`
+**Files:** create `domain/VerseLanguage.kt`, `domain/WordListener.kt`, `speech/Microphone.kt`, `speech/GoogleWordListener.kt`, the `speech` manifest, `docs/decisions/0005-one-microphone-two-judges.md`, `docs/decisions/0004-google-speech-library.md`; modify the `app` manifest, `buildSrc/src/main/kotlin/VerifyReleaseManifest.kt`
 
 **Interfaces, produces:**
 
@@ -382,9 +382,9 @@ Tasks 7 to 10 do not depend on this one and can go ahead while the overnight tes
 | `DownloadProgress` | `Percent(value: Int?)`, `Done`, `Failed` |
 | `HeardText` | `text: String`, `isFinal: Boolean` |
 
-- [ ] **Step 1: Add the library and see what it brings.** Run `./gradlew check`. Expected: FAILED, naming `INTERNET` and `ACCESS_NETWORK_STATE`. Remove both in the `app` manifest.
-- [ ] **Step 2: Cut out its reporting.** The library ships Google's reporting parts, whose names start with `com.google.android.datatransport`. Remove each one from the merged manifest, and make `verifyReleaseManifest` fail if one returns. Run `./gradlew check`. Expected: BUILD SUCCESSFUL.
-- [ ] **Step 3: Implement `Microphone` and `GoogleWordListener`.** Use Basic mode and feed it our own sound with `AudioSource.fromPfd` in streaming mode. Pass on partial and final text. Below API 31, `readiness` is `NotOnThisPhone`. Text is shown and forgotten, never logged.
+- [x] **Step 1: Add the library and see what it brings.** Run `./gradlew check`. Expected: FAILED, naming `INTERNET` and `ACCESS_NETWORK_STATE`. Remove both in the `app` manifest.
+- [x] **Step 2: Cut out its reporting.** The library ships Google's reporting parts, whose names start with `com.google.android.datatransport`. Remove each one from the merged manifest, and make `verifyReleaseManifest` fail if one returns. Run `./gradlew check`. Expected: BUILD SUCCESSFUL.
+- [x] **Step 3: Implement `Microphone` and `GoogleWordListener`.** Use Basic mode and feed it our own sound with `AudioSource.fromPfd` in streaming mode. Pass on partial and final text. Below API 31, `readiness` is `NotOnThisPhone`. Text is shown and forgotten, never logged.
 - [ ] **Step 4: Prove it on a real phone of each brand**, with the heard text shown briefly on the test screen. This cannot be proven on the emulator.
 
 | Check | Expected |
@@ -395,7 +395,7 @@ Tasks 7 to 10 do not depend on this one and can go ahead while the overnight tes
 | Leave the screen while listening | The microphone indicator goes off at once |
 
 - [ ] **Step 5: If our own sound is refused** on a phone, use the library's own microphone source there. Voice time is then the time between the first and the last heard word. If the download or airplane mode fails, that phone uses the voice check only.
-- [ ] **Step 6: Remove the temporary text view and write notes 0003 and 0004.** Note 0003 says why one microphone feeds two judges: the "two honest tries" rule needs voice time and words from the same reading. Note 0004 records the 18-and-over term, what the library reports, what we removed, whether its beta label allows a public release, and what we cannot see, which is what Google's own speech app on the phone may send. It also records that Play counts handing data to another app on the same phone as sharing.
+- [ ] **Step 6: Remove the temporary text view and write note 0005 and finish note 0004.** Note 0005 says why one microphone feeds two judges: the "two honest tries" rule needs voice time and words from the same reading. Note 0004 records the 18-and-over term, what the library reports, what we removed, whether its beta label allows a public release, and what we cannot see, which is what Google's own speech app on the phone may send. It also records that Play counts handing data to another app on the same phone as sharing.
 - [ ] **Step 7: Commit** as `feat(speech): hear words on the phone, offline`.
 
 ### Task 8: The voice check

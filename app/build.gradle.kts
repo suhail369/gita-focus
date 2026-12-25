@@ -48,6 +48,7 @@ dependencies {
     implementation(project(":data"))
     implementation(project(":domain"))
     implementation(project(":features"))
+    implementation(project(":speech"))
     implementation(project(":watcher"))
 
     implementation(platform(libs.compose.bom))
