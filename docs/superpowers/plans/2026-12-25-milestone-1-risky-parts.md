@@ -96,13 +96,13 @@ Kotlin files live in `<module>/src/main/kotlin/gita/pause/<module>/` and tests i
 | `buildSrc/` | `build.gradle.kts`, `src/main/kotlin/VerifyReleaseManifest.kt` | Fails the build on a forbidden permission |
 | `docs/` | `BRIEF.md`, `ARCHITECTURE.md`, `MILESTONE-1-TEST.md`, `decisions/0001-four-answers-that-change-the-brief.md`, `decisions/0002-finding-the-front-app.md`, `decisions/0003-one-microphone-two-judges.md`, `decisions/0004-google-speech-library.md` | Brief, map of the code, phone test sheet, decisions |
 | `content/` | `test-verses.json` | The ten test verses, text from Suhail |
-| `domain/` | `AppEvent`, `Front`, `FrontAppState`, `Passes`, `PauseSituation`, `PauseDecision`, `PauseControl`, `PhoneClock`, `WatcherRecord`, `WatcherMemory`, `OpeningTimes` | Blocking rules, no Android |
+| `domain/` | `AppEvent`, `Front`, `FrontAppState`, `Passes`, `PauseSituation`, `PauseDecision`, `PauseControl`, `PhoneClock`, `WatcherRecord`, `WatcherMemory`, `OpeningTimes`, `PopUpSwitch` | Blocking rules, no Android |
 | `domain/` | `VerseLanguage`, `TestVerse`, `WordListener`, `Listening`, `Loudness`, `VoiceCheck`, `VerseWords`, `WordMatch`, `ReadingAttempt`, `ReadingScore` | Listening rules, no Android |
 | `watcher/` | `AppEventSource`, `UsageEventReader`, `PhoneState`, `AndroidPhoneState`, `WatcherLoop`, `WatcherService`, `WatcherHost`, `WatcherStarter`, `RestartReceiver`, `WatcherNotices`, manifest, strings | Notices which app is in front and stays alive |
 | `speech/` | `Microphone`, `GoogleWordListener`, `OtherAppsQuiet`, `ListeningSession`, manifest | Hears the reader |
 | `data/` | `WatcherSettings`, `TestVerseFile`, `AttemptFile` | Saves settings and scores, loads the test verses |
 | `features/` | `testscreen/TestScreen`, `pause/PauseScreen`, `listening/ListeningTestScreen`, `listening/ListeningTestModel`, strings | The three plain screens |
-| `app/` | `PauseApplication`, `AppGraph`, `MainActivity`, `PauseActivity`, `PauseActivityControl`, manifest | Connects everything |
+| `app/` | `PauseApplication`, `AppGraph`, `MainActivity`, `PauseActivity`, `PauseActivityControl`, `PhoneSwitches`, `PlainTheme`, manifest | Connects everything |
 
 ## Screens
 
@@ -246,16 +246,16 @@ Pass times come from the phone's running time since it started, never from the c
 
 | Name | Holds or offers |
 |---|---|
-| `PauseControl` (interface) | `showingFor: String?`, `show(app: String, inFrontSinceMillis: Long)`, `hide()` |
+| `PauseControl` (interface) | `showingFor: String?`, `show(app: String, dueSinceMillis: Long)`, `hide()` |
 | `PhoneClock` (interface) | `wallMillis(): Long`, `sinceStartMillis(): Long` |
-| `WatcherRecord` | `protectionOn: Boolean`, `chosenApp: String?`, `lastAliveAtMillis: Long`, `timesStopped: Int`, `timesOpenBlocked: Int` |
+| `WatcherRecord` | `protectionOn: Boolean`, `chosenApp: String?`, `lastAliveAtMillis: Long`, `timesStopped: Int`, `openBlocked: Boolean` |
 | `WatcherRecord.wasStoppedByPhone` | takes `phoneStartedAtMillis: Long`, `watcherRunning: Boolean`, gives `Boolean` |
-| `WatcherMemory` (interface) | `record: Flow<WatcherRecord>`, `setProtection(on: Boolean)`, `setChosenApp(app: String)`, `markAlive(atMillis: Long)`, `markStopped()`, `markOpenBlocked()` |
+| `WatcherMemory` (interface) | `record: Flow<WatcherRecord>`, `setProtection(on: Boolean)`, `setChosenApp(app: String)`, `markAlive(atMillis: Long)`, `markStopped()`, `setOpenBlocked(blocked: Boolean)`. All writes are `suspend` |
 | `AppEventSource` (interface) | `read(fromMillis: Long, toMillis: Long): List<AppEvent>` |
 | `PhoneState` (interface) | `inUse: StateFlow<Boolean>` (screen on and unlocked), `callActive(): Boolean` |
 | `WatcherHost` (interface, implemented by `PauseApplication`) | `memory: WatcherMemory`, `pauseControl: PauseControl`, `passes: StateFlow<Passes>`, `clock: PhoneClock` |
 | `WatcherLoop` | built from `source: AppEventSource`, `phone: PhoneState`, `host: WatcherHost`, `ownApp: String`. Its `run()` goes on until cancelled |
-| `WatcherStarter.start` | gives `Boolean`, false when Android refused |
+| `WatcherStarter` | `start()`, `startFromScreen()`, `reportStopped()`. A refused start shows the "Protection stopped" notice |
 
 - [x] **Step 1: Write the failing tests.** `WatcherLoopTest` uses virtual time, so it takes no real seconds.
 
@@ -267,7 +267,7 @@ Pass times come from the phone's running time since it started, never from the c
 | one tick is enough | chosen app resumed at 1,000 ms | `show` by 1,500 ms |
 | no news is not a crash | the source returns an empty list for 10 s | keeps running |
 | survives the clock moving back | wall clock drops from 10,000 to 4,000, then the chosen app resumes | reads again from the look-back, `show` by the next tick |
-| notices a phone that blocks the pause | chosen app in front, `showingFor` stays empty for 5 s | `markOpenBlocked` once, after the 4th `show` in a row |
+| notices a phone that blocks the pause | chosen app in front, `showingFor` stays empty for 5 s | `setOpenBlocked(true)` once, after the 4th `show` in a row |
 | leaves a sign of life | in use for 3 minutes | `markAlive` at 0, 1, 2 and 3 minutes |
 
 | `wasStoppedByPhone` | Expected |
@@ -277,19 +277,19 @@ Pass times come from the phone's running time since it started, never from the c
 | protection on and running, or protection off | false |
 
 - [x] **Step 2: Run** `./gradlew :watcher:testDebugUnitTest :domain:test`. Expected: FAILED, unresolved references.
-- [ ] **Step 3: Implement the loop and its readers.** Tick every 500 ms, only while `inUse` is true. `UsageEventReader` uses `UsageStatsManager.queryEvents` and treats a null answer as no news. `AndroidPhoneState` follows screen on, screen off and unlock. A call is active in the audio modes ringtone, in call, in communication, call screening, call redirect and communication redirect.
-- [ ] **Step 4: Run the same tests.** Expected: PASSED.
-- [ ] **Step 5: Build the service around it.**
+- [x] **Step 3: Implement the loop and its readers.** Tick every 500 ms, only while `inUse` is true. `UsageEventReader` uses `UsageStatsManager.queryEvents` and treats a null answer as no news. `AndroidPhoneState` follows screen on, screen off and unlock. A call is active in the audio modes ringtone, in call, in communication, call screening, call redirect and communication redirect.
+- [x] **Step 4: Run the same tests.** Expected: PASSED.
+- [x] **Step 5: Build the service around it.**
   - `WatcherService` is a `specialUse` foreground service. Its declared purpose reads: "Shows a reading pause when the user opens an app they chose to use less."
   - `WatcherStarter` starts it when the test screen is visible and protection is on. `RestartReceiver` starts it after a phone restart and after an app update.
   - If Android refuses a start, including when it restarts the service by itself, catch the error, call `markStopped` and show the "Protection stopped" notice. Tapping the notice opens the app, which may start the service again.
   - `WatcherNotices` holds both notices: the lasting "Protection is on" one and "Protection stopped".
   - `WatcherSettings` keeps the record in DataStore.
-- [ ] **Step 6: Check on the emulator** `Medium_Phone_API_37.0`, which runs Android 17. Install the release build, then run `adb shell appops set <Application ID> GET_USAGE_STATS allow` and the same with `SYSTEM_ALERT_WINDOW`.
+- [x] **Step 6: Check on the emulator** `Medium_Phone_API_37.0`, which runs Android 17. Install the release build, then run `adb shell appops set <Application ID> GET_USAGE_STATS allow` and the same with `SYSTEM_ALERT_WINDOW`.
   - `adb shell dumpsys activity services` shows `isForeground=true` for `WatcherService`.
   - After `adb reboot` and an unlock, it shows the same without the app being opened.
   - With a debug build, end the process with `adb shell run-as <Application ID> kill -9 <process number>`. There is no crash in `adb logcat`. Either the service is back or the "Protection stopped" notice shows.
-- [ ] **Step 7: Run** `./gradlew check`. Expected: BUILD SUCCESSFUL. Commit as `feat(watcher): watch the app in front`.
+- [x] **Step 7: Run** `./gradlew check`. Expected: BUILD SUCCESSFUL. Commit as `feat(watcher): watch the app in front`.
 
 ### Task 5: The pause and its stopwatch
 
@@ -299,7 +299,7 @@ Pass times come from the phone's running time since it started, never from the c
 - Consumes: `PauseControl`, `Passes`, `WatcherMemory`, `WatcherStarter`
 - Produces: `OpeningTimes.plus(millis: Long): OpeningTimes`; `OpeningTimes.summary(): OpeningSummary` with `count: Int`, `underOneSecond: Int`, `slowestMillis: Long`, `passes: Boolean`
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
 
 | Test name | Samples | Expected |
 |---|---|---|
@@ -308,8 +308,8 @@ Pass times come from the phone's running time since it started, never from the c
 | too few opens prove nothing | 49 samples, all fast | does not pass |
 | exactly one second is not under | one sample of 1,000 ms | `underOneSecond` is 0 |
 
-- [ ] **Step 2: Run** `./gradlew :domain:test`. Expected: FAILED. Implement `OpeningTimes`, run again. Expected: PASSED.
-- [ ] **Step 3: Build `PauseActivity` and `PauseScreen`.** The activity runs in its own task, is not exported, stays out of recent apps and exists only once.
+- [x] **Step 2: Run** `./gradlew :domain:test`. Expected: FAILED. Implement `OpeningTimes`, run again. Expected: PASSED.
+- [x] **Step 3: Build `PauseActivity` and `PauseScreen`.** The activity runs in its own task, is not exported, stays out of recent apps and exists only once.
 
 | What happens | Result |
 |---|---|
@@ -319,8 +319,8 @@ Pass times come from the phone's running time since it started, never from the c
 | Leaves the screen for any other reason, or `hide()` | The pause ends |
 | Phone turned, folded or unfolded | The pause stays |
 
-- [ ] **Step 4: Build `TestScreen`** from wireframe 1 and connect it in `MainActivity`. The three apps are `com.instagram.android`, `com.google.android.youtube` and `com.whatsapp`. The battery button opens Android's own battery settings page. "Start again" clears the stopwatch.
-- [ ] **Step 5: Check on the emulator with YouTube chosen.** `adb shell dumpsys activity activities` names the screen on top.
+- [x] **Step 4: Build `TestScreen`** from wireframe 1 and connect it in `MainActivity`. The three apps are `com.instagram.android`, `com.google.android.youtube` and `com.whatsapp`. The battery button opens Android's own battery settings page. "Start again" clears the stopwatch.
+- [x] **Step 5: Check on the emulator with YouTube chosen.** `adb shell dumpsys activity activities` names the screen on top.
   - Opening YouTube puts `PauseActivity` on top.
   - Close and Back both land on the launcher, and YouTube never shows.
   - Open shows YouTube, and it stays free of pauses.
@@ -328,8 +328,8 @@ Pass times come from the phone's running time since it started, never from the c
   - So does a fold or unfold, imitated with `adb shell wm size 2208x1840` and `adb shell wm size reset`.
   - All of this still holds with `adb shell settings put global always_finish_activities 1`.
   - Both languages, light and dark, and the largest text size show every button.
-- [ ] **Step 6: Write decision note 0002**: why we poll, why the pause is a normal screen, and what brings a stopped watcher back.
-- [ ] **Step 7: Run** `./gradlew check`. Expected: BUILD SUCCESSFUL. Commit as `feat: open a plain pause over a chosen app`.
+- [x] **Step 6: Write decision note 0002**: why we poll, why the pause is a normal screen, and what brings a stopped watcher back.
+- [x] **Step 7: Run** `./gradlew check`. Expected: BUILD SUCCESSFUL. Commit as `feat: open a plain pause over a chosen app`.
 
 ### Task 6: Blocking test on three phones (Suhail)
 
