@@ -44,7 +44,7 @@ Claude runs this from the Mac. Keep the phone plugged in and unlocked, and do no
 
 | # | Do this | What should happen | What happened |
 |---|---|---|---|
-| 11 | In **Pause test**, choose **YouTube**. Beside "Timed opens", tap **Start again**. Then tell Claude to start | "Timed opens" shows at least 48 of 50 under 1 second, and "Goal reached." | |
+| 11 | In **Pause test**, choose **YouTube**. Beside "Timed opens", tap **Start again**. Then tell Claude to start | "Timed opens" shows at least 48 of 50 under 1 second, and "Goal reached." | OK with YouTube. 50 of 50 under 1 second, slowest 0.8 s, "Goal reached." No open without a pause, no crash. Counted from the launch instead of from the app being in front: 50 launches, middle 0.66 s, slowest 0.8 s, 50 under 1 second |
 
 ```bash
 for i in $(seq 50); do [ $((i % 2)) = 0 ] && adb shell am force-stop com.google.android.youtube; adb shell monkey -p com.google.android.youtube -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 2; adb shell input keyevent KEYCODE_HOME; sleep 0.5; done
