@@ -44,7 +44,7 @@ Suhail agreed to these answers on 25 December 2026. The reasons are in note 0001
 
 ## Global Constraints
 
-- Minimum API 26, target API 36, compiled against API 37. Do not raise the target.
+- Minimum API 26, target API 36, compiled against API 37.2, because Compose 1.13.1 needs at least 37.1. Do not raise the target.
 - The release manifest may hold only `PACKAGE_USAGE_STATS`, `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `RECORD_AUDIO`, and AndroidX's own `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.
 - Never use `AccessibilityService`, a window drawn over another app, the internet, online speech recognition, a wake lock, `QUERY_ALL_PACKAGES` or `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`.
 - Never save, log or send a voice or the words that were heard. Only counts and times may be stored.
@@ -93,7 +93,7 @@ Kotlin files live in `<module>/src/main/kotlin/gita/pause/<module>/` and tests i
 | Folder | Files | Job |
 |---|---|---|
 | project root | `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradle/libs.versions.toml`, `gradlew`, `gradlew.bat`, `gradle/wrapper/`, `.gitignore`, `CLAUDE.md`, `README.md`, and one `build.gradle.kts` in each module | Build setup and house rules |
-| `buildSrc/` | `build.gradle.kts`, `src/main/kotlin/CheckReleaseManifest.kt` | Fails the build on a forbidden permission |
+| `buildSrc/` | `build.gradle.kts`, `src/main/kotlin/VerifyReleaseManifest.kt` | Fails the build on a forbidden permission |
 | `docs/` | `BRIEF.md`, `ARCHITECTURE.md`, `MILESTONE-1-TEST.md`, `decisions/0001-four-answers-that-change-the-brief.md`, `decisions/0002-finding-the-front-app.md`, `decisions/0003-one-microphone-two-judges.md`, `decisions/0004-google-speech-library.md` | Brief, map of the code, phone test sheet, decisions |
 | `content/` | `test-verses.json` | The ten test verses, text from Suhail |
 | `domain/` | `AppEvent`, `Front`, `FrontAppState`, `Passes`, `PauseSituation`, `PauseDecision`, `PauseControl`, `PhoneClock`, `WatcherRecord`, `WatcherMemory`, `OpeningTimes` | Blocking rules, no Android |
@@ -148,15 +148,15 @@ Plain test screens, not the design. A yes to this plan covers these wireframes (
 **Files:** everything in the project root and `buildSrc/` rows, `docs/BRIEF.md`, `docs/decisions/0001-four-answers-that-change-the-brief.md`, `app/MainActivity.kt`, the `app` manifest, `domain/build.gradle.kts`
 
 **Interfaces:**
-- Produces: modules `:app` and `:domain`; the build task `checkReleaseManifest`, which runs as part of `./gradlew check`
+- Produces: modules `:app` and `:domain`; the build task `verifyReleaseManifest`, which runs as part of `./gradlew check`
 
 - [x] **Step 1: Start the repository.** Run `git init`, save the brief word for word as `docs/BRIEF.md`, commit on `main`, then create the branch `milestone-1`.
 - [x] **Step 2: Write `CLAUDE.md`** with section 3, the working rules in section 4, the architecture rules in section 10 and the four later answers. Run `wc -l CLAUDE.md`. Expected: under 150.
-- [ ] **Step 3: Add the Gradle wrapper.** Copy `gradlew`, `gradlew.bat` and `gradle-wrapper.jar` from Android Studio's own project template, inside `/Applications/Android Studio.app/Contents/plugins/android/lib/android.jar`. Point it at Gradle 9.9.4. Run `./gradlew --version`. Expected: `Gradle 9.9.4` on a version 25 JVM.
-- [ ] **Step 4: Create `app` and `domain`.** `MainActivity` shows "Pause test", which is a working label and not the app name. The release build uses R8 full mode and resource shrinking, and is signed with this Mac's debug key for this milestone only. Backup is off until Milestone 4 writes the backup rules. Turn on parallel builds, the build cache and the configuration cache in `gradle.properties` so checks stay quick.
-- [ ] **Step 5: Write `CheckReleaseManifest`.** It reads the merged release manifest and fails, naming every permission outside the list in Global Constraints.
-- [ ] **Step 6: Prove that it bites.** Add `INTERNET` to the app manifest and run `./gradlew check`. Expected: FAILED, naming `android.permission.INTERNET`. Remove it and run again. Expected: BUILD SUCCESSFUL.
-- [ ] **Step 7: Start `README.md`** with how to build, install and run the checks, using only commands that have just worked. Commit as `build: add project shell with permission check`.
+- [x] **Step 3: Add the Gradle wrapper.** Copy `gradlew`, `gradlew.bat` and `gradle-wrapper.jar` from Android Studio's own project template, inside `/Applications/Android Studio.app/Contents/plugins/android/lib/android.jar`. Point it at Gradle 9.9.4. Run `./gradlew --version`. Expected: `Gradle 9.9.4` on a version 25 JVM.
+- [x] **Step 4: Create `app` and `domain`.** `MainActivity` shows "Pause test", which is a working label and not the app name. The release build uses R8 full mode and resource shrinking, and is signed with this Mac's debug key for this milestone only. Backup is off until Milestone 4 writes the backup rules. Turn on parallel builds, the build cache and the configuration cache in `gradle.properties` so checks stay quick.
+- [x] **Step 5: Write `VerifyReleaseManifest`.** It reads the merged release manifest and fails, naming every permission outside the list in Global Constraints.
+- [x] **Step 6: Prove that it bites.** Add `INTERNET` to the app manifest and run `./gradlew check`. Expected: FAILED, naming `android.permission.INTERNET`. Remove it and run again. Expected: BUILD SUCCESSFUL.
+- [x] **Step 7: Start `README.md`** with how to build, install and run the checks, using only commands that have just worked. Commit as `build: add project shell with permission check`.
 
 ### Task 2: Know which app is in front
 
@@ -369,7 +369,7 @@ Tasks 7 to 10 do not depend on this one and can go ahead while the overnight tes
 
 ### Task 7: The microphone and Google's word listener
 
-**Files:** create `domain/VerseLanguage.kt`, `domain/WordListener.kt`, `speech/Microphone.kt`, `speech/GoogleWordListener.kt`, the `speech` manifest, `docs/decisions/0003-one-microphone-two-judges.md`, `docs/decisions/0004-google-speech-library.md`; modify the `app` manifest, `buildSrc/src/main/kotlin/CheckReleaseManifest.kt`
+**Files:** create `domain/VerseLanguage.kt`, `domain/WordListener.kt`, `speech/Microphone.kt`, `speech/GoogleWordListener.kt`, the `speech` manifest, `docs/decisions/0003-one-microphone-two-judges.md`, `docs/decisions/0004-google-speech-library.md`; modify the `app` manifest, `buildSrc/src/main/kotlin/VerifyReleaseManifest.kt`
 
 **Interfaces, produces:**
 
@@ -383,7 +383,7 @@ Tasks 7 to 10 do not depend on this one and can go ahead while the overnight tes
 | `HeardText` | `text: String`, `isFinal: Boolean` |
 
 - [ ] **Step 1: Add the library and see what it brings.** Run `./gradlew check`. Expected: FAILED, naming `INTERNET` and `ACCESS_NETWORK_STATE`. Remove both in the `app` manifest.
-- [ ] **Step 2: Cut out its reporting.** The library ships Google's reporting parts, whose names start with `com.google.android.datatransport`. Remove each one from the merged manifest, and make `checkReleaseManifest` fail if one returns. Run `./gradlew check`. Expected: BUILD SUCCESSFUL.
+- [ ] **Step 2: Cut out its reporting.** The library ships Google's reporting parts, whose names start with `com.google.android.datatransport`. Remove each one from the merged manifest, and make `verifyReleaseManifest` fail if one returns. Run `./gradlew check`. Expected: BUILD SUCCESSFUL.
 - [ ] **Step 3: Implement `Microphone` and `GoogleWordListener`.** Use Basic mode and feed it our own sound with `AudioSource.fromPfd` in streaming mode. Pass on partial and final text. Below API 31, `readiness` is `NotOnThisPhone`. Text is shown and forgotten, never logged.
 - [ ] **Step 4: Prove it on a real phone of each brand**, with the heard text shown briefly on the test screen. This cannot be proven on the emulator.
 

@@ -1,0 +1,17 @@
+# Built or downloaded again on every machine
+.gradle/
+.kotlin/
+build/
+*.apk
+*.aab
+
+# Belongs to one computer
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Signing keys and passwords never go into the repository
+*.jks
+*.keystore
+keystore.properties
