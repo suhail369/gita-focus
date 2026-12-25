@@ -443,7 +443,7 @@ Tasks 7 to 10 do not depend on this one and can go ahead while the overnight tes
 - Consumes: `VerseLanguage` from Task 7
 - Produces: `wordsOf(text: String, language: VerseLanguage): List<String>`; `matchWords(verse: List<String>, heard: List<String>): WordMatch` with `matched: Set<Int>` and `enough: Boolean`
 
-- [ ] **Step 1: Write the failing tests** with everyday words, never verses.
+- [x] **Step 1: Write the failing tests** with everyday words, never verses.
 
 | `wordsOf` must treat these as the same | Hindi | English |
 |---|---|---|
@@ -465,10 +465,10 @@ Tasks 7 to 10 do not depend on this one and can go ahead while the overnight tes
 | a b c | ab c | 0, 1, 2 | yes, a joined word counts |
 | a a b | a b | 0, 2 | yes, the earliest place lights up |
 
-- [ ] **Step 2: Run** `./gradlew :domain:test`. Expected: FAILED, unresolved reference `matchWords`.
-- [ ] **Step 3: Implement.** Change both sides by the same spelling rules, then find the longest run of words that appears in the same order in both, skipping what does not fit. Two neighbours may join to equal one word on the other side. `enough` means matched words times two is at least the number of verse words.
-- [ ] **Step 4: Run** `./gradlew :domain:test`. Expected: PASSED.
-- [ ] **Step 5: Commit** as `feat(domain): match spoken words to a verse`.
+- [x] **Step 2: Run** `./gradlew :domain:test`. Expected: FAILED, unresolved reference `matchWords`.
+- [x] **Step 3: Implement.** Change both sides by the same spelling rules, then find the longest run of words that appears in the same order in both, skipping what does not fit. Two neighbours may join to equal one word on the other side. `enough` means matched words times two is at least the number of verse words.
+- [x] **Step 4: Run** `./gradlew :domain:test`. Expected: PASSED.
+- [x] **Step 5: Commit** as `feat(domain): match spoken words to a verse`.
 
 ### Task 10: The listening test screen
 
