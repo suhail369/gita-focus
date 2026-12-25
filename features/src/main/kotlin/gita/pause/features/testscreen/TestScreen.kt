@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import gita.pause.features.R
@@ -99,8 +100,16 @@ private fun SwitchRows(state: TestScreenState, onEvent: (TestScreenEvent) -> Uni
 
 @Composable
 private fun ButtonRow(title: Int, text: String, button: Int, onClick: () -> Unit) {
+    // Beside a button, large text has so little room that words break in the middle.
+    val largeText = LocalDensity.current.fontScale > 1.3f
+    val action = @Composable { Button(onClick) { Text(stringResource(button)) } }
     ListItem(
-        trailingContent = { Button(onClick) { Text(stringResource(button)) } },
-        supportingContent = { Text(text) },
+        trailingContent = action.takeUnless { largeText },
+        supportingContent = {
+            Column {
+                Text(text)
+                if (largeText) action()
+            }
+        },
     ) { Text(stringResource(title)) }
 }
