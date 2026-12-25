@@ -18,6 +18,7 @@ rootProject.name = "gita-focus"
 
 include(":app")
 include(":data")
+include(":designsystem")
 include(":domain")
 include(":features")
 include(":speech")

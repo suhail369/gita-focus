@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "check" from Material Symbols Rounded, Medium, as drawn in the Figma file. The part that shows it gives the colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <group
+        android:translateX="6.792"
+        android:translateY="10.458">
+        <path
+            android:fillColor="@android:color/white"
+            android:pathData="M8.99998 15.1248L23.6666 0.458168C23.9722 0.152613 24.3472 0 24.7916 0C25.2361 0 25.6111 0.166502 25.9166 0.499834C26.2222 0.80539 26.375 1.18039 26.375 1.62484C26.375 2.0415 26.2222 2.4165 25.9166 2.74984L10.125 18.5415C9.81942 18.8471 9.44443 18.9998 8.99998 18.9998C8.58331 18.9998 8.2222 18.8471 7.91665 18.5415L0.458313 11.0832C0.152758 10.7776 0 10.4026 0 9.95817C0.0277576 9.51373 0.194425 9.13873 0.49998 8.83317C0.805535 8.52761 1.18054 8.37484 1.62498 8.37484C2.06942 8.37484 2.44442 8.52761 2.74998 8.83317L8.99998 15.1248Z" />
+    </group>
+</vector>
