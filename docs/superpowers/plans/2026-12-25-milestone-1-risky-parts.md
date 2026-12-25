@@ -173,7 +173,7 @@ Plain test screens, not the design. A yes to this plan covers these wireframes (
 | `FrontAppState.after` | `events: List<AppEvent>`, `nowMillis: Long`, `ownApp: String` | `FrontAppState` |
 | `FrontAppState.clockWentBack` | `nowMillis: Long` | `Boolean` |
 
-- [ ] **Step 1: Write the failing tests.** A is the chosen app, P a payment app, "ours" our own app. Times are in milliseconds.
+- [x] **Step 1: Write the failing tests.** A is the chosen app, P a payment app, "ours" our own app. Times are in milliseconds.
 
 | Test name | Events or call | Expected |
 |---|---|---|
@@ -191,10 +191,10 @@ Plain test screens, not the design. A yes to this plan covers these wireframes (
 | the first read looks back a day at most | now 200,000,000, started 40,000,000 | `readFromMillis` 113,600,000 |
 | the clock moved back | `readFromMillis` 7,000, now 4,000 | `clockWentBack` is true |
 
-- [ ] **Step 2: Run** `./gradlew :domain:test`. Expected: FAILED, unresolved reference `FrontAppState`.
-- [ ] **Step 3: Implement.** The state keeps a settled picture from before its reading window. On every read it replays all events in the window on top of that picture, in time order. Reading an event twice is then harmless, and a late one lands in its right place. The window is the last 3,000 ms. A gap of up to 1,000 ms between two screens of one app counts as the same visit.
-- [ ] **Step 4: Run** `./gradlew :domain:test`. Expected: PASSED.
-- [ ] **Step 5: Commit** as `feat(domain): track the app in front`.
+- [x] **Step 2: Run** `./gradlew :domain:test`. Expected: FAILED, unresolved reference `FrontAppState`.
+- [x] **Step 3: Implement.** The state keeps a settled picture from before its reading window. On every read it replays all events in the window on top of that picture, in time order. Reading an event twice is then harmless, and a late one lands in its right place. The window is the last 3,000 ms. A gap of up to 1,000 ms between two screens of one app counts as the same visit.
+- [x] **Step 4: Run** `./gradlew :domain:test`. Expected: PASSED.
+- [x] **Step 5: Commit** as `feat(domain): track the app in front`.
 
 ### Task 3: Decide when a pause is due
 
