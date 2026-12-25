@@ -18,7 +18,9 @@ class AppGraph(context: Context, host: WatcherHost) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val clock: PhoneClock = AndroidClock
     val memory: WatcherMemory = WatcherSettings.on(context)
-    val pauseControl = PauseActivityControl(clock) { context.startActivity(PauseActivity.intent(context)) }
+    val pauseControl = PauseActivityControl(clock, PhoneOtherSound(context)) {
+        context.startActivity(PauseActivity.intent(context))
+    }
     val watcher = WatcherStarter(context, host)
 
     private object AndroidClock : PhoneClock {

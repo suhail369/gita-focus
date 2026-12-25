@@ -4,6 +4,7 @@ import gita.pause.domain.OpeningTimes
 import gita.pause.domain.Passes
 import gita.pause.domain.PauseControl
 import gita.pause.domain.PhoneClock
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,9 +16,10 @@ import kotlinx.coroutines.flow.update
  */
 class AskedPause(val app: String, val dueSinceMillis: Long)
 
-/** Owns the pause, the passes and the stopwatch. `PauseActivity` only draws what is asked for here. */
+/** Owns the pause, its quiet, the passes and the stopwatch. `PauseActivity` only draws what is asked for here. */
 class PauseActivityControl(
     private val clock: PhoneClock,
+    private val otherSound: OtherSound,
     private val openScreen: () -> Unit,
 ) : PauseControl {
 
@@ -34,16 +36,25 @@ class PauseActivityControl(
     private var lastDrawn: AskedPause? = null
     private var lastTimedDueSinceMillis: Long? = null
 
+    /** The watcher and the screen can end a pause at the same moment. The lock keeps the quiet from outliving it. */
+    private val quietLock = Any()
+    private var isQuiet = false
+
     override val showingFor: String?
         get() = currentPause.value?.takeIf { it === lastDrawn }?.app
 
-    override fun show(app: String, dueSinceMillis: Long) {
-        currentPause.value = AskedPause(app, dueSinceMillis)
-        openScreen()
+    override suspend fun show(app: String, dueSinceMillis: Long) {
+        val pause = AskedPause(app, dueSinceMillis)
+        currentPause.value = pause
+        val wasPlaying = otherSound.isPlaying
+        // A video that still plays when it is covered goes on in a small window over the pause.
+        if (startQuiet(pause) && wasPlaying) delay(TIME_TO_STOP_MILLIS)
+        if (currentPause.value === pause) openScreen()
     }
 
     override fun hide() {
         currentPause.value = null
+        endQuiet()
     }
 
     /**
@@ -60,7 +71,16 @@ class PauseActivityControl(
 
     /** The screen that drew this pause was left. A pause asked for since then goes on. */
     fun left(pause: AskedPause) {
-        currentPause.compareAndSet(pause, null)
+        if (currentPause.compareAndSet(pause, null)) endQuiet()
+    }
+
+    /** The user turns away from the chosen app. Its video must not start again behind them. Call this before the end. */
+    fun walkingAway() {
+        synchronized(quietLock) {
+            if (showingFor == null) return
+            isQuiet = false
+            otherSound.stayStopped()
+        }
     }
 
     fun open() {
@@ -74,7 +94,28 @@ class PauseActivityControl(
         times.value = OpeningTimes()
     }
 
+    /** Asks once for each pause. When the phone blocks our screen, the user can still press play and go on. */
+    private fun startQuiet(pause: AskedPause): Boolean {
+        synchronized(quietLock) {
+            if (isQuiet || pause !== currentPause.value) return false
+            isQuiet = true
+            otherSound.quiet()
+            return true
+        }
+    }
+
+    private fun endQuiet() {
+        synchronized(quietLock) {
+            if (!isQuiet) return
+            isQuiet = false
+            otherSound.goOn()
+        }
+    }
+
     private companion object {
         const val PASS_MILLIS = 15 * 60_000L
+
+        /** YouTube stopped 17 ms after it was asked on a Galaxy M32. The rest is room for slower phones and apps. */
+        const val TIME_TO_STOP_MILLIS = 150L
     }
 }

@@ -64,7 +64,7 @@ internal class PretendPhone(private val time: TestCoroutineScheduler) :
     override var showingFor: String? = null
         private set
 
-    override fun show(app: String, dueSinceMillis: Long) {
+    override suspend fun show(app: String, dueSinceMillis: Long) {
         shown += Shown(app, dueSinceMillis, wallMillis())
         if (letsPauseOpen) {
             showingFor = app

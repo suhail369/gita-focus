@@ -7,7 +7,7 @@ interface PauseControl {
     val showingFor: String?
 
     /** `dueSinceMillis` is the wall-clock moment from which the app should have been covered. */
-    fun show(app: String, dueSinceMillis: Long)
+    suspend fun show(app: String, dueSinceMillis: Long)
 
     fun hide()
 }

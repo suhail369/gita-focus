@@ -56,7 +56,7 @@ for i in $(seq 50); do [ $((i % 2)) = 0 ] && adb shell am force-stop com.google.
 |---|---|---|---|
 | 12 | In **Pause test**, choose **YouTube**. Go home, tap YouTube, then tap **Open** | YouTube opens and stays | OK. Opened at 15:38:12 during the call test, and YouTube stayed |
 | 13 | Go home and tap YouTube again | No pause | OK. No pause at 15:40:43, and none in the 12 minutes YouTube then stayed in front |
-| 14 | Keep watching YouTube until 15 minutes have passed since you tapped Open | The pause appears by itself | OK. The pause came at 15:53:12, 15 minutes after Open. But the video went on in a small floating window. See "Found while testing" |
+| 14 | Keep watching YouTube until 15 minutes have passed since you tapped Open | The pause appears by itself | OK. The pause came at 15:53:12, 15 minutes after Open. The video then went on in a small floating window, which is fixed now. See "Found while testing" |
 
 ### E. Turning the phone, and strict memory, about 3 minutes
 
@@ -112,5 +112,6 @@ Turn **Protection** off in **Pause test**. Check that **Don't keep activities** 
 
 - **The Battery button opens the wrong place on this Samsung.** It shows "Apps not optimised (0)", without our app in it. The app info page leads to the right switch. To be fixed in the app.
 - **The test screen does not say that a 15-minute wait is running.** After Open, the chosen app shows no pause for 15 minutes, which looks like a fault to someone testing.
-- **A playing video escapes the pause.** When the pause comes up over a playing YouTube video, YouTube shrinks the video into a small floating window (picture-in-picture) at the same moment. The video goes on playing over the pause, and over the home screen after Close. The first time, the window covered the Close button. Swiping back still works, and the window can be dragged away. The brief lists picture-in-picture as a known limit of version 1, but here the pause itself sets it off, and rule 6 says Close works at every moment. Waiting for Suhail's decision.
+- **A playing video escaped the pause. Fixed.** YouTube shrank the video into a small window that played on over the pause and covered Close. Now the pause stops the video before it opens, Open lets it go on, and Close leaves it stopped. In 7 of 7 tries with a playing video no small window appeared. [Note 0003](decisions/0003-the-pause-stops-other-sound.md) has the limits. The app was changed after steps 7 to 22, so 8 openings were timed again: slowest 0.49 s.
+- **Play Protect can ask about our app.** After several installs in a row, Google Play Protect put a question on the screen, and the installation waited until it was gone. Testers who get the app outside Google Play may see it too.
 - **After a restart, nothing is paused for the first 50 seconds or so.** Android tells our app that the phone has started only some time after the unlock, and protection starts within a second of that. The other phones will show whether this differs by brand.

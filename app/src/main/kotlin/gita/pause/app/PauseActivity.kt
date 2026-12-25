@@ -3,6 +3,7 @@ package gita.pause.app
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.PowerManager
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
 import androidx.activity.compose.setContent
@@ -48,10 +49,18 @@ class PauseActivity : ComponentActivity() {
         }
     }
 
+    /** The user goes home or to another app by a swipe. A call that comes up does not count as walking away. */
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        control.walkingAway()
+    }
+
     override fun onStop() {
         super.onStop()
         // Turning or folding the phone rebuilds this screen. That is not leaving it.
-        if (!isChangingConfigurations) drawnPause?.let(control::left)
+        if (isChangingConfigurations) return
+        if (!getSystemService(PowerManager::class.java).isInteractive) control.walkingAway()
+        drawnPause?.let(control::left)
     }
 
     /** A screen that is on its way out can still draw. Only one that is in front counts. */
@@ -64,6 +73,7 @@ class PauseActivity : ComponentActivity() {
 
     /** The home screen goes on top before the pause ends, so the chosen app never flashes up. */
     private fun goHome() {
+        control.walkingAway()
         startActivity(
             Intent(Intent.ACTION_MAIN)
                 .addCategory(Intent.CATEGORY_HOME)

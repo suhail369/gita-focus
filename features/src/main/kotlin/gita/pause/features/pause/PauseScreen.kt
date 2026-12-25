@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.preferKeepClear
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomAppBar
@@ -28,12 +29,13 @@ import gita.pause.features.R
 fun PauseScreen(appName: String, onOpen: () -> Unit, onClose: () -> Unit) {
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.pause_title)) }) },
-        // The buttons stay in reach however long the text above them gets.
+        // The buttons stay in reach however long the text above them gets. Android is asked to keep small video
+        // windows off them, but Samsung's Android 13 does not. They land bottom right, so Close is on the left.
         bottomBar = {
-            BottomAppBar {
+            BottomAppBar(Modifier.preferKeepClear()) {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
-                    Button(onClick = onOpen) { Text(stringResource(R.string.pause_open)) }
                     OutlinedButton(onClick = onClose) { Text(stringResource(R.string.pause_close)) }
+                    Button(onClick = onOpen) { Text(stringResource(R.string.pause_open)) }
                 }
             }
         },
