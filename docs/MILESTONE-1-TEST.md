@@ -76,6 +76,8 @@ for i in $(seq 50); do [ $((i % 2)) = 0 ] && adb shell am force-stop com.google.
 
 You need a second person or phone to call you on WhatsApp.
 
+First try on 25 December 2026: six WhatsApp calls came in with protection on and YouTube chosen. Five were answered and none was covered by a pause. All of them came while the home screen was showing, so steps 19 to 22 are still open. The phone does report "ringing" the moment a WhatsApp call comes in, and our app holds the pause back on that signal.
+
 | # | Do this | What should happen | What happened |
 |---|---|---|---|
 | 19 | Open Instagram so the pause shows. Receive a WhatsApp call | It rings, you see it, and you can answer | |
