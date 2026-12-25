@@ -21,8 +21,8 @@ The names in steps 1 to 4, and the pages from **Background usage limits** on, we
 | 1 | Open **Pause test**. Beside "Usage access", tap **Open settings**. Turn on **Allow usage tracking**. Go back | "Usage access" says On | OK. The phone reports it on |
 | 2 | Beside "Display over other apps", tap **Open settings**. Samsung calls this page **Appear on top**. Turn on **Pause test**. Go back | "Display over other apps" says On | OK. The phone reports it on |
 | 3 | Beside "Notifications", tap **Allow**, then **Allow** again | "Notifications" says On | OK. The phone reports it on |
-| 4 | Leave the app. Hold the **Pause test** icon, tap **App info** (the "i"), then **Battery**, then **Unrestricted**. Do not use the Battery button inside the app. On this phone it opens a list that does not show our app | "Unrestricted" is selected | Not done yet. The Battery button inside the app was tapped three times and led to the wrong list |
-| 5 | Open the phone's Settings, **Battery and device care**, **Battery**, **Background usage limits**, **Never auto sleeping apps**. Add **Pause test** | "Pause test" is in the list | |
+| 4 | Leave the app. Hold the **Pause test** icon, tap **App info** (the "i"), then **Battery**, then **Unrestricted**. Do not use the Battery button inside the app. On this phone it opens a list that does not show our app | "Unrestricted" is selected | OK, Unrestricted. The phone saved it only when the page was left. Before that, the Battery button inside the app was tapped three times and led to the wrong list |
+| 5 | Open the phone's Settings, **Battery and device care**, **Battery**, **Background usage limits**, **Never auto sleeping apps**. Add **Pause test** | "Pause test" is in the list | Not possible. The list to add from does not offer Pause test, probably because it is Unrestricted already. Android counts it among the apps it never puts to sleep, and it is in neither of Samsung's two sleeping lists |
 | 6 | Back in **Pause test**, choose **Instagram** and turn on **Protection** | It says "On." and a notice says "Protection is on" | OK |
 
 ### B. First look, about 2 minutes
@@ -89,9 +89,9 @@ First try on 25 December 2026: six WhatsApp calls came in with protection on and
 
 | # | Do this | What should happen | What happened |
 |---|---|---|---|
-| 23 | In the evening, choose **Instagram** in **Pause test**. Write down the number in "Stopped by the phone" | You have a number | |
+| 23 | In the evening, choose **Instagram** in **Pause test**. Write down the number in "Stopped by the phone" | You have a number | YouTube chosen. "Stopped by the phone 0 times" at 16:43 on 25 December 2026 |
 | 24 | Turn on **Power saving** in the phone's Battery page. Unplug the phone and leave it overnight | | |
-| 25 | In the morning, tap Instagram **before** you open **Pause test**. Opening our app would start a stopped watcher again and hide a failure | The pause appears | |
+| 25 | In the morning, tap the chosen app **before** you open **Pause test**. Opening our app would start a stopped watcher again and hide a failure | The pause appears | |
 | 26 | Now open **Pause test** | "Stopped by the phone" shows the same number as last night | |
 | 27 | Turn **Power saving** off | It is off | |
 
@@ -114,4 +114,5 @@ Turn **Protection** off in **Pause test**. Check that **Don't keep activities** 
 - **The test screen does not say that a 15-minute wait is running.** After Open, the chosen app shows no pause for 15 minutes, which looks like a fault to someone testing.
 - **A playing video escaped the pause. Fixed.** YouTube shrank the video into a small window that played on over the pause and covered Close. Now the pause stops the video before it opens, Open lets it go on, and Close leaves it stopped. In 7 of 7 tries with a playing video no small window appeared. [Note 0003](decisions/0003-the-pause-stops-other-sound.md) has the limits. The app was changed after steps 7 to 22, so 8 openings were timed again: slowest 0.49 s.
 - **Play Protect can ask about our app.** After several installs in a row, Google Play Protect put a question on the screen, and the installation waited until it was gone. Testers who get the app outside Google Play may see it too.
+- **Samsung's "Never auto sleeping apps" did not offer our app once it was Unrestricted.** So setup on Samsung phones may need one battery step, not two. The overnight test shows whether that one step is enough.
 - **After a restart, nothing is paused for the first 50 seconds or so.** Android tells our app that the phone has started only some time after the unlock, and protection starts within a second of that. The other phones will show whether this differs by brand.
