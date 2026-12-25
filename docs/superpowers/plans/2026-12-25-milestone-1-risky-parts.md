@@ -213,7 +213,7 @@ Plain test screens, not the design. A yes to this plan covers these wireframes (
 
 Pass times come from the phone's running time since it started, never from the clock on the wall.
 
-- [ ] **Step 1: Write the failing tests.** A and B are chosen apps, P is not. Protection is on and no call is active unless the row says so.
+- [x] **Step 1: Write the failing tests.** A and B are chosen apps, P is not. Protection is on and no call is active unless the row says so.
 
 | Test name | Situation | Expected |
 |---|---|---|
@@ -231,10 +231,10 @@ Pass times come from the phone's running time since it started, never from the c
 | the chosen app covered the pause | front A, showing for A | `Show(A)` |
 | a payment app slipped in underneath | front ours, behind P, showing for A | `Hide` |
 
-- [ ] **Step 2: Run** `./gradlew :domain:test`. Expected: FAILED, unresolved reference `decidePause`.
-- [ ] **Step 3: Implement** all three files. `PauseDecision` is a sealed interface.
-- [ ] **Step 4: Run** `./gradlew :domain:test`. Expected: PASSED.
-- [ ] **Step 5: Commit** as `feat(domain): decide when a pause is due`.
+- [x] **Step 2: Run** `./gradlew :domain:test`. Expected: FAILED, unresolved reference `decidePause`.
+- [x] **Step 3: Implement** all three files. `PauseDecision` is a sealed interface.
+- [x] **Step 4: Run** `./gradlew :domain:test`. Expected: PASSED.
+- [x] **Step 5: Commit** as `feat(domain): decide when a pause is due`.
 
 ### Task 4: The watcher
 
