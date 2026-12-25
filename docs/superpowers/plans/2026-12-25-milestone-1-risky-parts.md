@@ -404,7 +404,7 @@ Tasks 7 to 10 do not depend on this one and can go ahead while the overnight tes
 
 **Interfaces, produces:** `Loudness.levelDb(frame: ShortArray): Float`; `VoiceCheck.after(levelDb: Float): VoiceCheck` with `voicedMillis: Long` and `noiseDb: Float`; `voiceNeededMillis(words: Int): Long`
 
-- [ ] **Step 1: Write the failing tests.** Each level stands for 20 ms. "Reading at −30 over −65" means 34 rounds of ten levels at −30 and five at −65.
+- [x] **Step 1: Write the failing tests.** Each level stands for 20 ms. "Reading at −30 over −65" means 34 rounds of ten levels at −30 and five at −65.
 
 | Test name | Levels in dB | Expected `voicedMillis` |
 |---|---|---|
@@ -425,15 +425,15 @@ Tasks 7 to 10 do not depend on this one and can go ahead while the overnight tes
 | `levelDb` of a 1,000 Hz tone with peak 16,000 | −17.5, give or take 0.5 |
 | `levelDb` of a 100 Hz hum with the same peak | at least 15 dB lower than the tone |
 
-- [ ] **Step 2: Run** `./gradlew :domain:test`. Expected: FAILED, unresolved reference `VoiceCheck`.
-- [ ] **Step 3: Implement.** This is the simplest method that fits section 9: voice is whatever stands clearly above the room.
+- [x] **Step 2: Run** `./gradlew :domain:test`. Expected: FAILED, unresolved reference `VoiceCheck`.
+- [x] **Step 3: Implement.** This is the simplest method that fits section 9: voice is whatever stands clearly above the room.
   - `Loudness` first subtracts 0.97 of the previous sample, which quiets fan and traffic rumble, then takes the average power of the frame in dB.
   - The room's noise is the level at position ⌊0.1 × (n − 1)⌋ of the last 150 levels, sorted from quiet to loud.
   - A level is loud when it is at least 9 dB above the noise. Voice starts after 3 loud levels in a row, and those three count.
   - A gap shorter than 15 levels counts once the voice returns. A longer gap does not.
   - `voiceNeededMillis` is 60% of the words at 2.3 words a second.
-- [ ] **Step 4: Run** `./gradlew :domain:test`. Expected: PASSED. The 9 dB mark is a starting value that Task 11 may change.
-- [ ] **Step 5: Commit** as `feat(domain): tell a voice from room noise`.
+- [x] **Step 4: Run** `./gradlew :domain:test`. Expected: PASSED. The 9 dB mark is a starting value that Task 11 may change.
+- [x] **Step 5: Commit** as `feat(domain): tell a voice from room noise`.
 
 ### Task 9: Matching the words
 
