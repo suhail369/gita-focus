@@ -9,25 +9,23 @@ class WatcherStarter(private val context: Context, private val host: WatcherHost
 
     private val notices = WatcherNotices(context)
 
-    /** False when Android refused. */
-    suspend fun start(): Boolean =
+    suspend fun start() {
         try {
             context.startForegroundService(Intent(context, WatcherService::class.java))
-            true
         } catch (_: IllegalStateException) {
             // Android 12 and later refuse this while the app is closed.
             reportStopped()
-            false
         }
+    }
 
     /** For the moment the user opens the app, which is when a watcher that the phone stopped is found out. */
-    suspend fun startFromScreen(): Boolean {
+    suspend fun startFromScreen() {
         val phoneStartedAt = host.clock.wallMillis() - host.clock.sinceStartMillis()
         val record = host.memory.record.first()
         if (record.wasStoppedByPhone(phoneStartedAt, watcherRunning = WatcherService.running.value)) {
             host.memory.markStopped()
         }
-        return start()
+        start()
     }
 
     suspend fun reportStopped() {

@@ -1,6 +1,5 @@
 package gita.pause.data
 
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import gita.pause.domain.WatcherRecord
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -19,6 +18,7 @@ class WatcherSettingsTest {
 
     @get:Rule
     val folder = TemporaryFolder()
+    private val file by lazy { folder.root.resolve("watcher.preferences_pb") }
 
     @Test
     fun `protection starts off and no app is chosen`() = runTest {
@@ -62,10 +62,14 @@ class WatcherSettingsTest {
         assertFalse(settings.record.first().wasStoppedByPhone(phoneStartedAtMillis = 1_000, watcherRunning = false))
     }
 
+    @Test
+    fun `a damaged file does not stop the app`() = runTest {
+        file.writeText("not a settings file")
+
+        assertEquals(WatcherRecord(), settings().record.first())
+    }
+
     /** One run of the app. Two runs must not hold the same file open, so the first one's job has to end first. */
-    private fun TestScope.settings(run: Job = Job(backgroundScope.coroutineContext[Job])) = WatcherSettings(
-        PreferenceDataStoreFactory.create(scope = CoroutineScope(backgroundScope.coroutineContext + run)) {
-            folder.root.resolve("watcher.preferences_pb")
-        },
-    )
+    private fun TestScope.settings(run: Job = Job(backgroundScope.coroutineContext[Job])) =
+        WatcherSettings.on(CoroutineScope(backgroundScope.coroutineContext + run)) { file }
 }
