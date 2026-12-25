@@ -18,34 +18,36 @@ The names in steps 1 to 4, and the pages from **Background usage limits** on, we
 
 | # | Do this | What should happen | What happened |
 |---|---|---|---|
-| 1 | Open **Pause test**. Beside "Usage access", tap **Open settings**. Turn on **Allow usage tracking**. Go back | "Usage access" says On | |
-| 2 | Beside "Display over other apps", tap **Open settings**. Samsung calls this page **Appear on top**. Turn on **Pause test**. Go back | "Display over other apps" says On | |
-| 3 | Beside "Notifications", tap **Allow**, then **Allow** again | "Notifications" says On | |
-| 4 | Leave the app. Hold the **Pause test** icon, tap **App info** (the "i"), then **Battery**, then **Unrestricted**. Do not use the Battery button inside the app. On this phone it opens a list that does not show our app | "Unrestricted" is selected | |
+| 1 | Open **Pause test**. Beside "Usage access", tap **Open settings**. Turn on **Allow usage tracking**. Go back | "Usage access" says On | OK. The phone reports it on |
+| 2 | Beside "Display over other apps", tap **Open settings**. Samsung calls this page **Appear on top**. Turn on **Pause test**. Go back | "Display over other apps" says On | OK. The phone reports it on |
+| 3 | Beside "Notifications", tap **Allow**, then **Allow** again | "Notifications" says On | OK. The phone reports it on |
+| 4 | Leave the app. Hold the **Pause test** icon, tap **App info** (the "i"), then **Battery**, then **Unrestricted**. Do not use the Battery button inside the app. On this phone it opens a list that does not show our app | "Unrestricted" is selected | Not done yet. The Battery button inside the app was tapped three times and led to the wrong list |
 | 5 | Open the phone's Settings, **Battery and device care**, **Battery**, **Background usage limits**, **Never auto sleeping apps**. Add **Pause test** | "Pause test" is in the list | |
-| 6 | Back in **Pause test**, choose **Instagram** and turn on **Protection** | It says "On." and a notice says "Protection is on" | |
+| 6 | Back in **Pause test**, choose **Instagram** and turn on **Protection** | It says "On." and a notice says "Protection is on" | OK |
 
 ### B. First look, about 2 minutes
 
-Do not tap Open yet. It lets Instagram stay open for 15 minutes, and part C needs the pause.
+Do not tap Open yet. It lets the chosen app stay open for 15 minutes, and part C needs the pause.
+
+Done on 25 December 2026, read from the phone's log. The first try was with Instagram: the pause came after 0.7 s, Open was tapped, and Instagram then stayed open for its 15 minutes as intended. The steps were repeated with YouTube.
 
 | # | Do this | What should happen | What happened |
 |---|---|---|---|
-| 7 | Go to the home screen and tap Instagram | "You opened Instagram." covers the screen within about a second | |
-| 8 | Tap **Close** | The home screen. Instagram does not flash up | |
-| 9 | Tap Instagram again, then swipe back | The home screen. Instagram does not flash up | |
-| 10 | Tap Instagram again, swipe up to go home, then tap Instagram once more | The pause appears again | |
+| 7 | Go to the home screen and tap Instagram | "You opened Instagram." covers the screen within about a second | OK with YouTube. In front after 0.6 s |
+| 8 | Tap **Close** | The home screen. Instagram does not flash up | OK with YouTube. The log shows home first, and YouTube never in front again |
+| 9 | Tap Instagram again, then swipe back | The home screen. Instagram does not flash up | OK with YouTube. In front after 0.5 s, then home, and YouTube never in front again |
+| 10 | Tap Instagram again, swipe up to go home, then tap Instagram once more | The pause appears again | OK with YouTube. In front after 0.3 s, and again after 0.6 s |
 
 ### C. 50 timed opens, about 3 minutes
 
-Claude runs this from the Mac. Keep the phone plugged in and unlocked, and do not touch it. This phone locks after 30 seconds without a touch, so the command presses Home each time, which counts as one. Every second open starts Instagram from nothing, so finish any post you are writing first.
+Claude runs this from the Mac. Keep the phone plugged in and unlocked, and do not touch it. This phone locks after 30 seconds without a touch, so the command presses Home each time, which counts as one. It uses YouTube, which has to be the chosen app. Every second open starts YouTube from nothing.
 
 | # | Do this | What should happen | What happened |
 |---|---|---|---|
-| 11 | In **Pause test**, beside "Timed opens", tap **Start again**. Then tell Claude to start | "Timed opens" shows at least 48 of 50 under 1 second, and "Goal reached." | |
+| 11 | In **Pause test**, choose **YouTube**. Beside "Timed opens", tap **Start again**. Then tell Claude to start | "Timed opens" shows at least 48 of 50 under 1 second, and "Goal reached." | |
 
 ```bash
-for i in $(seq 50); do [ $((i % 2)) = 0 ] && adb shell am force-stop com.instagram.android; adb shell monkey -p com.instagram.android -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 2; adb shell input keyevent KEYCODE_HOME; sleep 0.5; done
+for i in $(seq 50); do [ $((i % 2)) = 0 ] && adb shell am force-stop com.google.android.youtube; adb shell monkey -p com.google.android.youtube -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 2; adb shell input keyevent KEYCODE_HOME; sleep 0.5; done
 ```
 
 ### D. Going on to the app, about 17 minutes
@@ -107,3 +109,4 @@ Turn **Protection** off in **Pause test**. Check that **Don't keep activities** 
 ## Found while preparing
 
 - **The Battery button opens the wrong place on this Samsung.** It shows "Apps not optimised (0)", without our app in it. The app info page leads to the right switch. To be fixed in the app.
+- **The test screen does not say that a 15-minute wait is running.** After Open, the chosen app shows no pause for 15 minutes, which looks like a fault to someone testing.
