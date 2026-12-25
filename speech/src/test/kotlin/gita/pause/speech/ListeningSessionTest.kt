@@ -51,6 +51,7 @@ class ListeningSessionTest {
         assertEquals("one two", last.text)
         assertEquals(1_500, last.voicedMillis)
         assertEquals(0, last.quietMillis)
+        assertEquals(2_000, last.lastedMillis)
         assertTrue("${last.noiseDb} dB", last.noiseDb < -60)
     }
 
@@ -77,6 +78,18 @@ class ListeningSessionTest {
 
         assertNull(last.text)
         assertEquals(1_500, last.voicedMillis)
+    }
+
+    @Test
+    fun `a phone that never says whether it knows the language leaves it to the voice`() = runTest {
+        val listener = object : PretendWordListener(listenTo = { error("must not be asked") }) {
+            override suspend fun readiness(language: VerseLanguage): ListenerReadiness = awaitCancellation()
+        }
+
+        val last = heardAfter(3_100, listener)
+
+        assertNull(last.text)
+        assertEquals(2_600, last.voicedMillis)
     }
 
     @Test

@@ -9,6 +9,7 @@ My later answers are in `docs/decisions/`, and they win where they differ from t
 - On Xiaomi, vivo, OPPO and realme phones, setup has one extra step for the brand's own background pop-up switch.
 - Payment and banking apps are the ones on a list I approve, plus every app that answers UPI payment links.
 - A build with only Chapters 2 and 3 goes from 3.43 back to 2.1, with no finish screen.
+- The look in Figma is approved, and the real pause was built before Milestone 1 passed ([note 0006](docs/decisions/0006-the-look-is-approved-and-the-pause-comes-early.md)). The gate of Milestone 1 stays as it is.
 
 Each milestone has a plan in `docs/superpowers/plans/`. Its ticked boxes show what is done.
 

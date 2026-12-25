@@ -10,4 +10,6 @@ data class HeardSoFar(
     val quietMillis: Long,
     /** The noise of the room. */
     val noiseDb: Float,
+    /** How long the try has lasted. */
+    val lastedMillis: Long,
 )

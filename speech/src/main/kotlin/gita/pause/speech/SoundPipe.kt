@@ -9,6 +9,7 @@ import androidx.annotation.RequiresApi
 import java.io.Closeable
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.takeWhile
@@ -29,26 +30,45 @@ internal class SoundPipe : Closeable {
     /** Ends with the sound, or as soon as nobody reads it any more. */
     suspend fun carry(sound: Flow<ShortArray>) {
         try {
-            sound.takeWhile { frame -> write(frame.toLittleEndian()) }.collect()
+            sound.carryTo(::write)
         } finally {
             writeEnd.close()
         }
     }
 
-    private fun write(bytes: ByteArray): Boolean = try {
+    private fun write(bytes: ByteArray): Written = try {
         Os.write(writeEnd.fileDescriptor, bytes, 0, bytes.size)
-        true
+        Written.Whole
     } catch (e: ErrnoException) {
         when (e.errno) {
-            // The pipe holds two seconds of unread sound. Leaving out 20 ms is better than waiting.
-            OsConstants.EAGAIN -> true
-            OsConstants.EPIPE -> false
+            OsConstants.EAGAIN -> Written.Full
+            OsConstants.EPIPE -> Written.NobodyReads
             else -> throw e
         }
     }
 
     override fun close() = ends.forEach { it.close() }
 }
+
+internal enum class Written { Whole, Full, NobodyReads }
+
+/**
+ * The pipe holds two seconds. What was said while the phone looked up the language is more than that, so it waits
+ * for room. The microphone runs on its own and does not wait here.
+ */
+internal suspend fun Flow<ShortArray>.carryTo(write: (ByteArray) -> Written) {
+    takeWhile { frame ->
+        val bytes = frame.toLittleEndian()
+        var written = write(bytes)
+        while (written == Written.Full) {
+            delay(ONE_FRAME_MILLIS)
+            written = write(bytes)
+        }
+        written == Written.Whole
+    }.collect()
+}
+
+private const val ONE_FRAME_MILLIS = 20L
 
 /** The byte order that Google's library expects. */
 internal fun ShortArray.toLittleEndian(): ByteArray {

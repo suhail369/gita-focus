@@ -42,7 +42,7 @@ They also leave a picture of the pause in each state, in both languages, light, 
 | A text, in English or Hindi | `features/src/main/res/values/strings.xml`, `values-hi/strings.xml` and [docs/STRINGS.md](docs/STRINGS.md) |
 | A colour | `designsystem/…/Colours.kt` |
 | A type size, line height or typeface | `designsystem/…/TextStyles.kt` |
-| Spacing or corners | `designsystem/…/Space.kt`, `Corners.kt` |
+| Spacing, corners or the smallest touch size | `designsystem/…/Space.kt`, `Corners.kt`, `Sizes.kt` |
 | A button, the microphone, the language switch, the verse card | `designsystem/…/GitaButton.kt`, `MicrophoneButton.kt`, `ChoiceSwitch.kt`, `VerseCard.kt` |
 | How the pause is laid out | `features/…/pause/PauseScreen.kt`, `VersePart.kt`, `PauseControls.kt` |
 | Which text the pause shows when | `features/…/pause/PauseTexts.kt` |

@@ -19,13 +19,13 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import gita.pause.designsystem.ButtonStyle
 import gita.pause.designsystem.GitaButton
 import gita.pause.designsystem.GitaTheme
 import gita.pause.designsystem.MicrophoneButton
 import gita.pause.designsystem.MicrophoneLook
 import gita.pause.designsystem.QuietButton
+import gita.pause.designsystem.Sizes
 import gita.pause.designsystem.Space
 import gita.pause.designsystem.TextStyles
 import gita.pause.domain.Reading
@@ -48,9 +48,10 @@ internal fun PauseControls(
         Arrangement.spacedBy(space),
         Alignment.CenterHorizontally,
     ) {
-        // On a very low screen this part scrolls, so that nothing can push Close and Open away.
+        // In a very low window this part scrolls, so that nothing can push Close and Open away. It starts at its end,
+        // where the microphone is.
         Column(
-            Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+            Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState(), reverseScrolling = true),
             Arrangement.spacedBy(space),
             Alignment.CenterHorizontally,
         ) {
@@ -63,7 +64,7 @@ internal fun PauseControls(
             } else {
                 Microphone(reading.step, onEvent)
                 // Keeps its height when it is empty, so that nothing jumps when the verse is read.
-                Box(Modifier.height(48.dp), Alignment.Center) { OtherWayButton(reading.step, TextAlign.Center, onEvent) }
+                Box(Modifier.height(Sizes.touch), Alignment.Center) { OtherWayButton(reading.step, TextAlign.Center, onEvent) }
             }
         }
         Buttons(ready = reading.isDone, onEvent)

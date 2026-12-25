@@ -50,6 +50,10 @@ class PausePictures {
     @Test
     fun onItsSide() = takePictures("side", VerseLanguage.English, size = DpSize(780.dp, 360.dp))
 
+    @Test
+    fun halfOfASplitScreenWithTheLargestText() =
+        takePictures("low-200", VerseLanguage.English, DeviceConfigurationOverride.FontScale(2f), DpSize(360.dp, 400.dp))
+
     /** The frames in Figma are 412 wide, and 851 high without the bars of the phone. */
     private fun takePictures(
         name: String,

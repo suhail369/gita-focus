@@ -158,7 +158,7 @@ class ReadingRunTest {
         private val sound = Channel<HeardSoFar>(Channel.UNLIMITED)
 
         fun hears(text: String) {
-            sound.trySend(HeardSoFar(text, voicedMillis = 1_000, quietMillis = 0, noiseDb = -60f))
+            sound.trySend(HeardSoFar(text, voicedMillis = 1_000, quietMillis = 0, noiseDb = -60f, lastedMillis = 1_000))
         }
 
         override fun listen(language: VerseLanguage): Flow<HeardSoFar> = flow {

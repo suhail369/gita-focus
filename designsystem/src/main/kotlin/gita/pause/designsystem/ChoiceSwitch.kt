@@ -38,7 +38,7 @@ fun ChoiceSwitch(
     Row(
         modifier
             .background(GitaTheme.colours.inset, Corners.pill)
-            .heightIn(min = 48.dp)
+            .heightIn(min = Sizes.touch)
             .height(IntrinsicSize.Min)
             .semantics { contentDescription = label }
             .selectableGroup(),

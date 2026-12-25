@@ -73,7 +73,9 @@ private fun DrawScope.drawMarker(layout: TextLayoutResult, part: TextRange, colo
         val begins = line == first
         val ends = line == last
         val left = if (begins) layout.getHorizontalPosition(part.start, usePrimaryDirection = true) else 0f
-        val right = if (ends) layout.getHorizontalPosition(part.end, usePrimaryDirection = true) else layout.getLineRight(line)
+        // After a long dash the line can break right behind the part, and its end then belongs to the next line.
+        val endsInside = ends && layout.getLineForOffset(part.end) == line
+        val right = if (endsInside) layout.getHorizontalPosition(part.end, usePrimaryDirection = true) else layout.getLineRight(line)
         val start = if (begins) round else CornerRadius.Zero
         val end = if (ends) round else CornerRadius.Zero
         val box = RoundRect(

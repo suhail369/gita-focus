@@ -15,7 +15,12 @@ import kotlinx.coroutines.flow.update
  * A pause that was asked for. Not a data class, because every request is a pause of its own, even one for the same
  * app. Android can report that a screen was left when the next pause is already on its way.
  */
-class AskedPause(val app: String, val dueSinceMillis: Long, val reading: ReadingRun)
+class AskedPause(val app: String, val dueSinceMillis: Long, val reading: ReadingRun) {
+
+    /** The question covers the pause for a moment. That is not leaving the pause. */
+    @Volatile
+    var openQuestion: OpenQuestion? = null
+}
 
 /** Owns the pause, its quiet, the passes and the stopwatch. `PauseActivity` only draws what is asked for here. */
 class PauseActivityControl(
@@ -55,8 +60,7 @@ class PauseActivityControl(
     }
 
     override fun hide() {
-        currentPause.getAndUpdate { null }?.reading?.end()
-        endQuiet()
+        currentPause.getAndUpdate { null }?.let(::end)
     }
 
     /**
@@ -72,11 +76,16 @@ class PauseActivityControl(
         times.update { it.plus(clock.wallMillis() - pause.dueSinceMillis) }
     }
 
-    /** The screen that drew this pause was left. A pause asked for since then goes on. */
+    /** The screen of this pause was left. One that never came to the front cannot be left, and a newer pause goes on. */
     fun left(pause: AskedPause) {
-        if (!currentPause.compareAndSet(pause, null)) return
+        if (pause === lastDrawn && currentPause.compareAndSet(pause, null)) end(pause)
+    }
+
+    private fun end(pause: AskedPause) {
         pause.reading.end()
-        endQuiet()
+        // What was heard goes with it.
+        lastDrawn = null
+        endQuiet(pause)
     }
 
     /** The user turns away from the chosen app. Its video must not start again behind them. Call this before the end. */
@@ -111,11 +120,12 @@ class PauseActivityControl(
         }
     }
 
-    private fun endQuiet() {
+    private fun endQuiet(pause: AskedPause) {
         synchronized(quietLock) {
             if (!isQuiet) return
             isQuiet = false
-            otherSound.goOn()
+            // Who leaves during the microphone question walks away, and Android gives no other sign of it.
+            if (pause.openQuestion != null) otherSound.stayStopped() else otherSound.goOn()
         }
     }
 

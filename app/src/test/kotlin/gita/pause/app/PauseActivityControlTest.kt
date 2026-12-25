@@ -258,6 +258,39 @@ class PauseActivityControlTest {
     }
 
     @Test
+    fun `who leaves while Android asks about the microphone does not start other sound again`() {
+        // The watcher and the screen both notice it, in either order.
+        listOf<(AskedPause) -> Unit>({ control.hide() }, { control.left(it) }).forEach { leave ->
+            otherSound.asked.clear()
+            val pause = ask(dueSinceMillis = 1_000)
+            control.drawn(pause)
+            pause.openQuestion = OpenQuestion(couldAskAgain = false)
+            leave(pause)
+
+            assertEquals(listOf("quiet", "stay stopped"), otherSound.asked)
+        }
+    }
+
+    @Test
+    fun `an answered question about the microphone changes nothing for other sound`() {
+        val pause = ask(dueSinceMillis = 1_000)
+        control.drawn(pause)
+        pause.openQuestion = OpenQuestion(couldAskAgain = false)
+        pause.openQuestion = null
+        control.hide()
+
+        assertEquals(listOf("quiet", "go on"), otherSound.asked)
+    }
+
+    @Test
+    fun `a screen that never came to the front does not end its pause`() {
+        val pause = ask(dueSinceMillis = 1_000)
+        control.left(pause)
+
+        assertSame(pause, control.asked.value)
+    }
+
+    @Test
     fun `a call that ends the pause does not stop other sound for good`() {
         control.drawn(ask(dueSinceMillis = 1_000))
         control.hide()

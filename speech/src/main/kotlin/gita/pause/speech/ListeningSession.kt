@@ -40,9 +40,13 @@ class ListeningSession(
             forWords.trySend(frame)
             voice = voice.after(Loudness.levelDb(frame))
             frames++
+            val lasted = frames * MILLIS_PER_FRAME
             val now = words.value
-            if (now != Words.LookingUp && frames % FRAMES_PER_UPDATE == 0) {
-                send(HeardSoFar((now as? Words.Told)?.text, voice.voicedMillis, voice.quietMillis, voice.noiseDb))
+            // A phone that does not answer must not keep the reader waiting. The voice then decides alone.
+            val waits = now == Words.LookingUp && lasted < LONGEST_LOOK_UP_MILLIS
+            if (!waits && frames % FRAMES_PER_UPDATE == 0) {
+                val text = (now as? Words.Told)?.text
+                send(HeardSoFar(text, voice.voicedMillis, voice.quietMillis, voice.noiseDb, lasted))
             }
         }
     }.flowOn(workOn)
@@ -86,6 +90,8 @@ class ListeningSession(
 
     private companion object {
         const val TEN_SECONDS_OF_FRAMES = 500
+        const val MILLIS_PER_FRAME = 20L
+        const val LONGEST_LOOK_UP_MILLIS = 3_000L
 
         /** Ten updates a second look instant and leave the phone in peace. */
         const val FRAMES_PER_UPDATE = 5

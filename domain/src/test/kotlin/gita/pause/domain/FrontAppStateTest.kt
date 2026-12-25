@@ -96,6 +96,15 @@ class FrontAppStateTest {
     }
 
     @Test
+    fun `Android's question about the microphone switch of the whole phone is not another app`() {
+        val question = "com.android.systemui.sensorprivacy.SensorUseStartedActivity"
+        val state = frontAfter(resumed(CHOSEN, 100), resumed(OURS, 210), paused(OURS, 300), resumed(ANDROID, 310, question))
+
+        assertNull(state.app)
+        assertEquals(CHOSEN, state.behind)
+    }
+
+    @Test
     fun `a late event takes its right place`() {
         val state = start
             .after(listOf(resumed(CHOSEN, 100), resumed(OURS, 500)), nowMillis = 600, ownApp = OURS)

@@ -6,8 +6,12 @@ sealed interface ReadingStep {
     /** The microphone is off and one tap starts it. */
     data class ToRead(val hint: Hint) : ReadingStep
 
-    /** [matched] holds the places of the words that light up. */
-    data class Listening(val matched: Set<Int> = emptySet(), val heard: HeardSoFar = NOTHING_YET) : ReadingStep {
+    /** [matched] holds the places of the words that light up, and [newWordAtMillis] tells when the last one did. */
+    data class Listening(
+        val matched: Set<Int> = emptySet(),
+        val heard: HeardSoFar = NOTHING_YET,
+        val newWordAtMillis: Long = 0,
+    ) : ReadingStep {
 
         val voiceHeard: Boolean get() = heard.voicedMillis > 0
 
@@ -27,7 +31,7 @@ sealed interface ReadingStep {
     enum class Hint { Start, NothingHeard, TooNoisy, OnceMore }
 
     private companion object {
-        val NOTHING_YET = HeardSoFar(text = null, voicedMillis = 0, quietMillis = 0, noiseDb = Loudness.SILENCE_DB)
+        val NOTHING_YET = HeardSoFar(null, voicedMillis = 0, quietMillis = 0, Loudness.SILENCE_DB, lastedMillis = 0)
         const val GAP_BETWEEN_WORDS_MILLIS = 300L
     }
 }

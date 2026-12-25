@@ -36,21 +36,27 @@ private fun Reading.heard(soFar: HeardSoFar): ReadingChange {
     if (step !is Listening) return ReadingChange(this)
     val words = wordsOf(verse.meaning(language), language)
     val match = soFar.text?.let { matchWords(words, wordsOf(it, language)) }
-    val now = Listening(match?.matched ?: step.matched, soFar)
+    val matched = match?.matched ?: step.matched
+    val newWordAt = if (matched.size > step.matched.size) soFar.lastedMillis else step.newWordAtMillis
+    val now = Listening(matched, soFar, newWordAt)
     return when {
         match?.enough ?: soFar.isLongEnoughFor(words) -> ReadingChange(copy(step = Done(now.matched)), listOf(StopListening))
-        soFar.isOverFor(words) -> endTry(now)
+        now.isOverFor(words) -> endTry(now)
         else -> ReadingChange(copy(step = now))
     }
 }
 
 private fun HeardSoFar.isLongEnoughFor(words: List<String>) = voicedMillis >= voiceNeededMillis(words.size)
 
-private fun HeardSoFar.isOverFor(words: List<String>): Boolean = when {
-    voicedMillis == 0L -> quietMillis >= NOTHING_HEARD_MILLIS
-    quietMillis >= TRY_IS_OVER_MILLIS -> true
-    // A crowd in the background never goes quiet.
-    else -> voicedMillis >= readingAloudMillis(words.size) * LONGEST_TRY_IN_READINGS
+private fun Listening.isOverFor(words: List<String>): Boolean {
+    // The phone can understand someone who reads too softly for the voice check, so a new word breaks the quiet too.
+    val quiet = minOf(heard.quietMillis, heard.lastedMillis - newWordAtMillis)
+    return when {
+        heard.voicedMillis == 0L -> quiet >= NOTHING_HEARD_MILLIS
+        quiet >= TRY_IS_OVER_MILLIS -> true
+        // A crowd in the background never goes quiet.
+        else -> heard.voicedMillis >= readingAloudMillis(words.size) * LONGEST_TRY_IN_READINGS
+    }
 }
 
 private fun Reading.endTry(listening: Listening): ReadingChange {
@@ -60,7 +66,7 @@ private fun Reading.endTry(listening: Listening): ReadingChange {
     val next = when {
         tries >= HONEST_TRIES_ENOUGH -> Done(listening.matched)
         heard.noiseDb >= LOUD_ROOM_DB -> ToRead(Hint.TooNoisy)
-        listening.voiceHeard -> ToRead(Hint.OnceMore)
+        listening.voiceHeard || listening.matched.isNotEmpty() -> ToRead(Hint.OnceMore)
         else -> ToRead(Hint.NothingHeard)
     }
     return ReadingChange(copy(step = next, honestTries = tries), listOf(StopListening))

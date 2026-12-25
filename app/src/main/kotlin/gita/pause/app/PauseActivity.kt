@@ -33,13 +33,10 @@ class PauseActivity : ComponentActivity() {
 
     private val graph get() = (application as PauseApplication).graph
     private val control get() = graph.pauseControl
-    private val microphone = MicrophoneQuestion(this, ::microphoneAnswered)
+    private val microphone = MicrophoneQuestion(this, { pause }, ::microphoneAnswered)
 
     /** Stays set while the screen closes, so that it never closes empty. */
     private var pause by mutableStateOf<AskedPause?>(null)
-
-    /** The pause that people have really seen here. */
-    private var drawnPause: AskedPause? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,17 +60,16 @@ class PauseActivity : ComponentActivity() {
     /** The user goes home or to another app by a swipe. A call that comes up does not count as walking away. */
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        if (!microphone.isOpen) control.walkingAway()
+        if (pause?.openQuestion == null) control.walkingAway()
     }
 
     override fun onStop() {
         super.onStop()
         // Turning or folding the phone rebuilds this screen. That is not leaving it.
         if (isChangingConfigurations) return
-        // Who leaves while the microphone question is open leaves the pause too, and Android gives no other sign.
         val screenIsOff = !getSystemService(PowerManager::class.java).isInteractive
-        if (screenIsOff || microphone.isOpen) control.walkingAway()
-        drawnPause?.let(control::left)
+        if (screenIsOff) control.walkingAway()
+        pause?.let(control::left)
     }
 
     private fun act(event: PauseEvent) {
@@ -94,11 +90,14 @@ class PauseActivity : ComponentActivity() {
     private fun microphoneAnswered(answer: MicrophoneQuestion.Answer) {
         pause?.reading?.act(if (answer == MicrophoneQuestion.Answer.Allowed) MicrophoneTapped else MicrophoneMissing)
         lifecycleScope.launch {
-            val refusedBefore = graph.readingMemory.choices.first().microphoneRefused
-            graph.readingMemory.setMicrophoneRefused(answer != MicrophoneQuestion.Answer.Allowed)
-            // Android stays silent now, and "Turn the microphone on" would do nothing. Its settings still can.
-            if (refusedBefore && answer == MicrophoneQuestion.Answer.NotAskedAgain) {
-                PhoneSwitches(this@PauseActivity).openAppInfo()
+            when (answer) {
+                MicrophoneQuestion.Answer.Allowed -> graph.readingMemory.setMicrophoneRefused(false)
+                MicrophoneQuestion.Answer.Refused -> graph.readingMemory.setMicrophoneRefused(true)
+                MicrophoneQuestion.Answer.PutAside -> Unit
+                // After two refusals Android stays silent, and "Turn the microphone on" would do nothing. Its settings
+                // still can.
+                MicrophoneQuestion.Answer.NotAsked ->
+                    if (graph.readingMemory.choices.first().microphoneRefused) PhoneSwitches(this@PauseActivity).openAppInfo()
             }
         }
     }
@@ -107,7 +106,6 @@ class PauseActivity : ComponentActivity() {
     private suspend fun reportDrawn(pause: AskedPause) {
         lifecycle.withResumed { }
         withFrameNanos { }
-        drawnPause = pause
         control.drawn(pause)
     }
 

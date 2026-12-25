@@ -19,7 +19,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -62,7 +64,10 @@ fun MicrophoneButton(look: MicrophoneLook, action: String, onClick: () -> Unit, 
 private fun TapCircle(@DrawableRes icon: Int, ground: Color, ink: Color, action: String, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
-        modifier = Modifier.size(BUTTON_SIZE).semantics { contentDescription = action },
+        modifier = Modifier.size(BUTTON_SIZE).semantics {
+            role = Role.Button
+            contentDescription = action
+        },
         shape = Corners.pill,
         color = ground,
         contentColor = ink,

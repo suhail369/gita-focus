@@ -21,8 +21,8 @@ internal class SampleReadings(private val language: VerseLanguage, verse: Verse 
     val ready = start
     val listening = start.then(MicrophoneTapped)
     val lit = listening.then(heard(readUntil = 12))
-    val nothingHeard = listening.then(Heard(HeardSoFar("", 0, 6_000, -60f)))
-    val tooNoisy = listening.then(Heard(HeardSoFar("", 0, 6_000, -30f)))
+    val nothingHeard = listening.then(Heard(HeardSoFar("", 0, 6_000, -60f, 6_000)))
+    val tooNoisy = listening.then(Heard(HeardSoFar("", 0, 6_000, -30f, 6_000)))
     val counting = start.then(CannotSpeakTapped, TimeSeen(7_000))
     val noMicrophone = Reading.start(verse, language, microphoneRefused = true).then(TimeSeen(3_000))
     val done = listening.then(heard(readUntil = 18))
@@ -42,7 +42,7 @@ internal class SampleReadings(private val language: VerseLanguage, verse: Verse 
     private fun heard(readUntil: Int): Heard {
         val missed = if (language == VerseLanguage.Hindi) 8 else 5
         val text = words.take(readUntil).filterIndexed { place, _ -> place != missed }.joinToString(" ")
-        return Heard(HeardSoFar(text, 4_000, 0, -60f))
+        return Heard(HeardSoFar(text, 4_000, 0, -60f, 4_000))
     }
 
     private fun Reading.then(vararg events: ReadingEvent) = events.fold(this) { reading, event ->

@@ -94,12 +94,33 @@ class ReadingMachineTest {
 
     @Test
     fun `four seconds of quiet end a try that was too short`() {
-        val short = heard(text = first(5), voiced = 2_000, quiet = 3_900)
-        assertTrue(listening.after(short).reading.step is Listening)
+        val short = listening
+            .after(heard(text = first(5), voiced = 2_000)).reading
+            .after(heard(text = first(5), voiced = 2_000, quiet = 3_900)).reading
+        assertTrue(short.step is Listening)
 
-        val over = listening.after(heard(text = first(5), voiced = 2_000, quiet = 4_000))
+        val over = short.after(heard(text = first(5), voiced = 2_000, quiet = 4_100))
         assertEquals(ToRead(Hint.OnceMore), over.reading.step)
         assertEquals(listOf(StopListening), over.effects)
+    }
+
+    @Test
+    fun `new words keep a try open when the voice is too soft for the voice check`() {
+        val reading = listening
+            .after(tooSoft(first(5), lasted = 5_900)).reading
+            .after(tooSoft(first(6), lasted = 8_000)).reading
+        assertTrue(reading.step is Listening)
+
+        assertTrue(reading.after(tooSoft(first(6), lasted = 13_900)).reading.step is Listening)
+        assertEquals(ToRead(Hint.OnceMore), reading.after(tooSoft(first(6), lasted = 14_000)).reading.step)
+    }
+
+    @Test
+    fun `words from somewhere else do not keep a try open`() {
+        val reading = listening.after(tooSoft("tonight on the", lasted = 3_000)).reading
+
+        val over = reading.after(tooSoft("tonight on the news we hear", lasted = 9_100)).reading
+        assertTrue(over.step is ToRead)
     }
 
     @Test
@@ -121,7 +142,7 @@ class ReadingMachineTest {
 
     @Test
     fun `a second tap ends the try`() {
-        val honest = listening.after(misheard.copy(HeardSoFar("something else", 6_300, 100, -60f))).reading
+        val honest = listening.after(misheard.copy(HeardSoFar("something else", 6_300, 100, -60f, lastedMillis = 6_400))).reading
         val stopped = honest.after(MicrophoneTapped)
 
         assertEquals(ToRead(Hint.OnceMore), stopped.reading.step)
@@ -241,7 +262,11 @@ class ReadingMachineTest {
 
     private fun first(count: Int): String = wordsOf(verse.meaningEn, English).take(count).joinToString(" ")
 
-    private fun heard(text: String?, voiced: Long, quiet: Long = 100) = Heard(HeardSoFar(text, voiced, quiet, -60f))
+    private fun heard(text: String?, voiced: Long, quiet: Long = 100) =
+        Heard(HeardSoFar(text, voiced, quiet, -60f, lastedMillis = voiced + quiet))
 
-    private fun silence(quiet: Long, noise: Float = -60f) = Heard(HeardSoFar("", 0, quiet, noise))
+    private fun tooSoft(text: String, lasted: Long) =
+        Heard(HeardSoFar(text, voicedMillis = 0, quietMillis = lasted, noiseDb = -60f, lastedMillis = lasted))
+
+    private fun silence(quiet: Long, noise: Float = -60f) = Heard(HeardSoFar("", 0, quiet, noise, lastedMillis = quiet))
 }

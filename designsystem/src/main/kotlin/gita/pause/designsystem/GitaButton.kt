@@ -11,6 +11,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -34,7 +37,8 @@ fun GitaButton(
         onClick = onClick,
         enabled = ready,
         modifier = (if (style == ButtonStyle.Soft) modifier.dropShadow(Corners.card, cardShadow) else modifier)
-            .heightIn(min = 56.dp),
+            .heightIn(min = 56.dp)
+            .semantics { role = Role.Button },
         shape = Corners.card,
         color = ground,
         contentColor = ink,
