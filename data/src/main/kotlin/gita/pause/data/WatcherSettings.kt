@@ -1,0 +1,53 @@
+package gita.pause.data
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import gita.pause.domain.WatcherMemory
+import gita.pause.domain.WatcherRecord
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+/** Keeps the watcher's record in a small file on the phone. */
+class WatcherSettings(private val file: DataStore<Preferences>) : WatcherMemory {
+
+    override val record: Flow<WatcherRecord> = file.data.map { saved ->
+        WatcherRecord(
+            protectionOn = saved[PROTECTION_ON] ?: false,
+            chosenApp = saved[CHOSEN_APP],
+            lastAliveAtMillis = saved[LAST_ALIVE_AT] ?: 0,
+            timesStopped = saved[TIMES_STOPPED] ?: 0,
+            timesOpenBlocked = saved[TIMES_OPEN_BLOCKED] ?: 0,
+        )
+    }
+
+    override suspend fun setProtection(on: Boolean) = save { it[PROTECTION_ON] = on }
+
+    override suspend fun setChosenApp(app: String) = save { it[CHOSEN_APP] = app }
+
+    override suspend fun markAlive(atMillis: Long) = save { it[LAST_ALIVE_AT] = atMillis }
+
+    override suspend fun markStopped() = save {
+        it[TIMES_STOPPED] = (it[TIMES_STOPPED] ?: 0) + 1
+        it.remove(LAST_ALIVE_AT)
+    }
+
+    override suspend fun markOpenBlocked() = save { it[TIMES_OPEN_BLOCKED] = (it[TIMES_OPEN_BLOCKED] ?: 0) + 1 }
+
+    private suspend fun save(change: (MutablePreferences) -> Unit) {
+        file.edit { change(it) }
+    }
+
+    private companion object {
+        val PROTECTION_ON = booleanPreferencesKey("protection_on")
+        val CHOSEN_APP = stringPreferencesKey("chosen_app")
+        val LAST_ALIVE_AT = longPreferencesKey("last_alive_at")
+        val TIMES_STOPPED = intPreferencesKey("times_stopped")
+        val TIMES_OPEN_BLOCKED = intPreferencesKey("times_open_blocked")
+    }
+}

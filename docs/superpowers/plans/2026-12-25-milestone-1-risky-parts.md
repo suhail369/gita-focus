@@ -257,7 +257,7 @@ Pass times come from the phone's running time since it started, never from the c
 | `WatcherLoop` | built from `source: AppEventSource`, `phone: PhoneState`, `host: WatcherHost`, `ownApp: String`. Its `run()` goes on until cancelled |
 | `WatcherStarter.start` | gives `Boolean`, false when Android refused |
 
-- [ ] **Step 1: Write the failing tests.** `WatcherLoopTest` uses virtual time, so it takes no real seconds.
+- [x] **Step 1: Write the failing tests.** `WatcherLoopTest` uses virtual time, so it takes no real seconds.
 
 | Test name | Setup | Expected |
 |---|---|---|
@@ -276,7 +276,7 @@ Pass times come from the phone's running time since it started, never from the c
 | protection on, not running, last alive before the phone started | false, because the phone was restarted |
 | protection on and running, or protection off | false |
 
-- [ ] **Step 2: Run** `./gradlew :watcher:testDebugUnitTest :domain:test`. Expected: FAILED, unresolved references.
+- [x] **Step 2: Run** `./gradlew :watcher:testDebugUnitTest :domain:test`. Expected: FAILED, unresolved references.
 - [ ] **Step 3: Implement the loop and its readers.** Tick every 500 ms, only while `inUse` is true. `UsageEventReader` uses `UsageStatsManager.queryEvents` and treats a null answer as no news. `AndroidPhoneState` follows screen on, screen off and unlock. A call is active in the audio modes ringtone, in call, in communication, call screening, call redirect and communication redirect.
 - [ ] **Step 4: Run the same tests.** Expected: PASSED.
 - [ ] **Step 5: Build the service around it.**
