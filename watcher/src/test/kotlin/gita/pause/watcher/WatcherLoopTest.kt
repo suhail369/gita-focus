@@ -12,6 +12,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -157,6 +158,21 @@ class WatcherLoopTest {
         pass(5_000)
 
         assertEquals(listOf(4), phone.blockedAfterShows)
+        assertTrue(phone.record.value.openBlocked)
+    }
+
+    @Test
+    fun `a pause that opens clears the blocked mark`() = runTest {
+        val phone = PretendPhone(testScheduler).apply { letsPauseOpen = false }
+        watch(phone)
+        phone.resume(CHOSEN)
+        pass(5_000)
+
+        phone.letsPauseOpen = true
+        pass(1_000)
+
+        assertEquals(CHOSEN, phone.showingFor)
+        assertFalse(phone.record.value.openBlocked)
     }
 
     @Test

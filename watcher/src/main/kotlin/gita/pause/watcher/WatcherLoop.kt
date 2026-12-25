@@ -38,6 +38,7 @@ class WatcherLoop(
             look()
         }
         val situation = situation(record)
+        if (record.openBlocked && situation.showingFor != null) host.memory.setOpenBlocked(false)
         when (val decision = decidePause(situation)) {
             is PauseDecision.Show -> show(decision.app)
             PauseDecision.Hide -> host.pauseControl.hide()
@@ -71,7 +72,7 @@ class WatcherLoop(
         val pause = host.pauseControl
         unansweredShows = if (pause.showingFor == null) unansweredShows + 1 else 0
         pause.show(app, dueSinceMillis = maxOf(seen.current.sinceMillis, allowedAtMillis))
-        if (unansweredShows == SHOWS_UNTIL_BLOCKED) host.memory.markOpenBlocked()
+        if (unansweredShows == SHOWS_UNTIL_BLOCKED) host.memory.setOpenBlocked(true)
     }
 
     private fun leaveAlone(situation: PauseSituation) {

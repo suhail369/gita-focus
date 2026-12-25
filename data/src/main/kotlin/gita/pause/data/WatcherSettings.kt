@@ -22,7 +22,7 @@ class WatcherSettings(private val file: DataStore<Preferences>) : WatcherMemory 
             chosenApp = saved[CHOSEN_APP],
             lastAliveAtMillis = saved[LAST_ALIVE_AT] ?: 0,
             timesStopped = saved[TIMES_STOPPED] ?: 0,
-            timesOpenBlocked = saved[TIMES_OPEN_BLOCKED] ?: 0,
+            openBlocked = saved[OPEN_BLOCKED] ?: false,
         )
     }
 
@@ -37,7 +37,7 @@ class WatcherSettings(private val file: DataStore<Preferences>) : WatcherMemory 
         it.remove(LAST_ALIVE_AT)
     }
 
-    override suspend fun markOpenBlocked() = save { it[TIMES_OPEN_BLOCKED] = (it[TIMES_OPEN_BLOCKED] ?: 0) + 1 }
+    override suspend fun setOpenBlocked(blocked: Boolean) = save { it[OPEN_BLOCKED] = blocked }
 
     private suspend fun save(change: (MutablePreferences) -> Unit) {
         file.edit { change(it) }
@@ -48,6 +48,6 @@ class WatcherSettings(private val file: DataStore<Preferences>) : WatcherMemory 
         val CHOSEN_APP = stringPreferencesKey("chosen_app")
         val LAST_ALIVE_AT = longPreferencesKey("last_alive_at")
         val TIMES_STOPPED = intPreferencesKey("times_stopped")
-        val TIMES_OPEN_BLOCKED = intPreferencesKey("times_open_blocked")
+        val OPEN_BLOCKED = booleanPreferencesKey("open_blocked")
     }
 }

@@ -83,8 +83,9 @@ internal class PretendPhone(private val time: TestCoroutineScheduler) :
         aliveAt += atMillis
     }
 
-    override suspend fun markOpenBlocked() {
-        blockedAfterShows += shown.size
+    override suspend fun setOpenBlocked(blocked: Boolean) {
+        if (blocked) blockedAfterShows += shown.size
+        record.update { it.copy(openBlocked = blocked) }
     }
 
     companion object {

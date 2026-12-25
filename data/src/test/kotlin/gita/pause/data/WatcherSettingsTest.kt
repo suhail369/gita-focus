@@ -33,7 +33,7 @@ class WatcherSettingsTest {
             setProtection(true)
             markStopped()
             markStopped()
-            markOpenBlocked()
+            setOpenBlocked(true)
             markAlive(1_234)
         }
         firstRun.cancelAndJoin()
@@ -44,7 +44,7 @@ class WatcherSettingsTest {
                 chosenApp = "chosen.app",
                 lastAliveAtMillis = 1_234,
                 timesStopped = 2,
-                timesOpenBlocked = 1,
+                openBlocked = true,
             ),
             settings().record.first(),
         )

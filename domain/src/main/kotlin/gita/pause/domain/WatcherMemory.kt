@@ -16,6 +16,5 @@ interface WatcherMemory {
     /** Counts one stop, and forgets the last sign of life so that the same stop is not counted again. */
     suspend fun markStopped()
 
-    /** Counts one time that the phone refused to open the pause. */
-    suspend fun markOpenBlocked()
+    suspend fun setOpenBlocked(blocked: Boolean)
 }
