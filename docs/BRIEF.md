@@ -6,7 +6,7 @@ You are the Android engineer on this project. Read this whole file before doing 
 
 | Detail | Value | Needed before |
 |---|---|---|
-| Application ID, such as `com.yourname.appname`. It can never change after publishing | [ ] | Milestone 1 |
+| Application ID, such as `com.yourname.appname`. It can never change after publishing | `com.suhail369.gita` | Milestone 1 |
 | Android phones I can test on, with brand and model | [ ] | Milestone 1 |
 | Ten test verses in Hindi and in English, for the listening test | [ ] | Milestone 1 |
 | Link to my Figma file | [ ] | Milestone 3 |

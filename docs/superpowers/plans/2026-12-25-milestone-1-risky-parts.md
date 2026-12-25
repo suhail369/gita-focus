@@ -16,11 +16,11 @@ This plan holds no program code, because the brief asks for none before the yes.
 
 ## What has to be settled first
 
-Milestone 1 does not start until the first three rows are filled in (section 1).
+On 25 December 2026 Suhail chose the Application ID and agreed to start with it alone. The phones and the verses are still needed before the tasks named here.
 
 | Needed from Suhail | First used in |
 |---|---|
-| Application ID | Task 1 |
+| Application ID: `com.suhail369.gita` | Task 1 |
 | Test phones with brand, model and Android version: at least three of vivo, Samsung, OPPO or realme, and Xiaomi, one of them with about 4 GB of memory | Task 6 |
 | Ten test verses with Hindi and English meanings, and who translated them | Task 10 |
 | Ten readers in India (section 14) | Task 11 |
