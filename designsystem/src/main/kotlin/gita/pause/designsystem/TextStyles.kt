@@ -21,22 +21,28 @@ object TextStyles {
     val caption = anek(FontWeight.Medium, size = 14.sp, line = 20.sp)
     val button = anek(FontWeight.SemiBold, size = 18.sp, line = 26.sp)
     val verseMeaning = anek(FontWeight.SemiBold, size = 26.sp, line = 38.sp)
-    val verseSanskrit = style(tiro, FontWeight.Normal, size = 20.sp, line = 34.sp)
+    val verseSanskrit = TextStyle(
+        fontFamily = tiro,
+        fontSize = 20.sp,
+        lineHeight = 34.sp,
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+    )
 
-    private fun anek(weight: FontWeight, size: TextUnit, line: TextUnit, spacing: TextUnit = 0.sp) =
-        style(anekDevanagari, weight, size, line, spacing)
-}
-
-private fun style(family: FontFamily, weight: FontWeight, size: TextUnit, line: TextUnit, spacing: TextUnit = 0.sp) =
-    TextStyle(
-        fontFamily = family,
+    private fun anek(weight: FontWeight, size: TextUnit, line: TextUnit, spacing: TextUnit = 0.sp) = TextStyle(
+        fontFamily = anekDevanagari,
         fontWeight = weight,
         fontSize = size,
         lineHeight = line,
         letterSpacing = spacing,
-        // Figma keeps the full line height on the first and last line. Android would cut it off there.
-        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+        // Anek Devanagari asks for more room than any line in Figma has, and Android would give it to the first and
+        // the last line. This keeps every line as high as in Figma. Marks that reach out of it are still drawn.
+        lineHeightStyle = LineHeightStyle(
+            LineHeightStyle.Alignment.Center,
+            LineHeightStyle.Trim.Both,
+            LineHeightStyle.Mode.Tight,
+        ),
     )
+}
 
 /** One file holds every weight. Both typefaces have an open licence, which is in `assets/licences`. */
 private val anekDevanagari = FontFamily(

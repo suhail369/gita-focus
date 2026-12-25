@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import gita.pause.domain.ListenerReadiness
 import gita.pause.domain.OpeningSummary
 import gita.pause.features.R
 import java.util.Date
@@ -42,4 +43,19 @@ internal fun openingsText(openings: OpeningSummary): String {
     val slowestSeconds = openings.slowestMillis / 1_000f
     val result = stringResource(R.string.test_openings, openings.underOneSecond, openings.count, slowestSeconds)
     return "$result $goal"
+}
+
+@Composable
+internal fun languageText(onPhone: LanguageOnPhone): String = when (onPhone) {
+    is LanguageOnPhone.Known -> stringResource(
+        when (onPhone.readiness) {
+            ListenerReadiness.Ready -> R.string.test_words_ready
+            ListenerReadiness.NeedsDownload -> R.string.test_words_missing
+            ListenerReadiness.Downloading -> R.string.test_words_coming
+            ListenerReadiness.NotOnThisPhone -> R.string.test_words_impossible
+        },
+    )
+    is LanguageOnPhone.Coming ->
+        onPhone.percent?.let { stringResource(R.string.test_words_percent, it) } ?: stringResource(R.string.test_words_coming)
+    LanguageOnPhone.Failed -> stringResource(R.string.test_words_failed)
 }

@@ -1,10 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A first draft in everyday Hindi. Suhail checks every string before a reader sees it. -->
 <resources>
-    <string name="pause_title">पॉज़</string>
-    <string name="pause_app_opened">आपने %1$s खोला।</string>
-    <string name="pause_open">खोलें</string>
+    <string name="pause_app_opened">आपने %1$s खोला</string>
+    <string name="pause_verse_language">श्लोक की भाषा</string>
+    <string name="pause_verse_place">श्लोक %1$d.%2$d, %4$d में से %3$dवाँ</string>
+    <string name="pause_read_aloud">इसे बोलकर पढ़ें</string>
+    <string name="pause_read_silently">इसे मन में पढ़ें</string>
+    <string name="pause_verse_read">श्लोक पढ़ लिया</string>
+    <string name="pause_tap_and_read_hindi">टैप करें, फिर हिंदी शब्द पढ़ें</string>
+    <string name="pause_tap_and_read_english">टैप करें, फिर अंग्रेज़ी शब्द पढ़ें</string>
+    <string name="pause_listening">सुन रहे हैं</string>
+    <string name="pause_hearing_you">सुन रहे हैं। पढ़ते रहें</string>
+    <string name="pause_nothing_heard">कुछ सुनाई नहीं दिया। फ़ोन पास लाएँ, फिर टैप करें</string>
+    <string name="pause_too_noisy">यहाँ शोर है। फ़ोन पास लाकर फिर टैप करें, या मन में पढ़ें</string>
+    <string name="pause_once_more">टैप करें, फिर एक बार और पढ़ें</string>
+    <string name="pause_seconds_left">इतने सेकंड बाद खोल सकते हैं</string>
+    <plurals name="pause_microphone_off">
+        <item quantity="one">माइक बंद है। %1$d सेकंड बाद खोल सकते हैं</item>
+        <item quantity="other">माइक बंद है। %1$d सेकंड बाद खोल सकते हैं</item>
+    </plurals>
+    <string name="pause_open_or_leave">%1$s को %2$d मिनट के लिए खोलें, या बंद रहने दें</string>
+    <string name="pause_cannot_speak">अभी बोलना मुमकिन नहीं</string>
+    <string name="pause_silently">मन में पढ़ें</string>
+    <string name="pause_aloud_instead">बोलकर पढ़ें</string>
+    <string name="pause_turn_microphone_on">माइक चालू करें</string>
+    <string name="pause_start_listening">सुनना शुरू करें</string>
+    <string name="pause_stop_listening">सुनना बंद करें</string>
     <string name="pause_close">बंद करें</string>
+    <string name="pause_open">खोलें</string>
 
     <string name="test_title">पॉज़ टेस्ट</string>
     <string name="test_protection">सुरक्षा</string>
@@ -33,6 +56,15 @@
     <string name="test_open_settings">सेटिंग खोलें</string>
     <string name="test_open_app_info">ऐप की जानकारी</string>
     <string name="test_allow">अनुमति दें</string>
+    <string name="test_words_hindi">हिंदी शब्दों का चमकना</string>
+    <string name="test_words_english">अंग्रेज़ी शब्दों का चमकना</string>
+    <string name="test_words_ready">तैयार है। बिना इंटरनेट के चलता है।</string>
+    <string name="test_words_missing">इस फ़ोन पर Google की स्पीच सेवा को यह भाषा एक बार डाउनलोड करनी होगी।</string>
+    <string name="test_words_coming">डाउनलोड हो रहा है।</string>
+    <string name="test_words_percent">डाउनलोड हो रहा है, %1$d%%।</string>
+    <string name="test_words_impossible">इस फ़ोन पर मुमकिन नहीं। यहाँ आपकी आवाज़ सुनाई देना काफ़ी है।</string>
+    <string name="test_words_failed">डाउनलोड नहीं हो पाया।</string>
+    <string name="test_download">डाउनलोड करें</string>
     <string name="test_timed_opens">पॉज़ खुलने का समय</string>
     <string name="test_openings">%2$d में से %1$d बार 1 सेकंड से कम, सबसे धीमा %3$.1f सेकंड।</string>
     <string name="test_openings_goal">लक्ष्य: 50 बार खोलना, जिसमें 20 में से 19 बार 1 सेकंड से कम लगे।</string>

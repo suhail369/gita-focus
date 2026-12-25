@@ -1,6 +1,7 @@
 package gita.pause.features.testscreen
 
 import gita.pause.domain.OpeningSummary
+import gita.pause.domain.VerseLanguage
 import gita.pause.domain.WatcherRecord
 
 data class TestScreenState(
@@ -9,6 +10,8 @@ data class TestScreenState(
     val switches: SwitchesOn,
     /** Only some brands have this switch, and no app can read whether it is on. */
     val hasPopUpSwitch: Boolean,
+    /** Empty until the phone has answered. */
+    val languages: Map<VerseLanguage, LanguageOnPhone>,
     val openings: OpeningSummary,
 )
 

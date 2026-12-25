@@ -104,6 +104,22 @@ Google Pay, PhonePe, Paytm and BHIM are not on this phone, so this part cannot b
 | 28 | With protection on, open Google Pay, PhonePe, Paytm, BHIM and one bank app, one at a time. Make a small payment in each | Each works as usual, with no warning and no pause | |
 | 29 | Tap **Open** on a pause and stay in that app. When the 15 minutes end, switch to a payment app at that moment. Try five times | The pause never stays over the payment app | |
 
+### J. The pause in the new design, about 8 minutes
+
+Only after the night test is written down, because installing a new version starts the watcher again. From this version on, Open works only once the verse is read. The verse is the example from the brief, and its meaning is still a placeholder.
+
+| # | Do this | What should happen | What happened |
+|---|---|---|---|
+| 30 | In **Pause test**, look at "Hindi words light up" and "English words light up". If there is a **Download** button, tap it on Wi-Fi | It counts up and ends with "Ready" | |
+| 31 | Open YouTube. Tap **Open** at once | Nothing happens. The verse has not been read | |
+| 32 | Tap the blue microphone. Allow it with **While using the app** | It turns yellow and says "Listening" | |
+| 33 | Read the English words aloud | The words light up, or it says "Hearing you". Then **Open** turns black | |
+| 34 | Open YouTube again after the 15 minutes, or choose another app. Tap the microphone and say nothing | After 6 seconds it says "I heard nothing" | |
+| 35 | Tap the microphone, then go home | Android's green microphone sign at the top goes off at once | |
+| 36 | On a pause, tap **I can't speak now** and wait | The seconds count down, then **Open** turns black | |
+| 37 | Turn on airplane mode and repeat step 33 | The same as with internet | |
+| 38 | Turn on **TalkBack**, open a pause and tap the microphone twice | It listens only after TalkBack stops speaking | |
+
 ### When you are finished
 
 Turn **Protection** off in **Pause test**. Check that **Don't keep activities** and **Power saving** are off. You can turn off **USB debugging** in Developer options too.

@@ -8,18 +8,20 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 
 /**
  * A pause that was asked for. Not a data class, because every request is a pause of its own, even one for the same
  * app. Android can report that a screen was left when the next pause is already on its way.
  */
-class AskedPause(val app: String, val dueSinceMillis: Long)
+class AskedPause(val app: String, val dueSinceMillis: Long, val reading: ReadingRun)
 
 /** Owns the pause, its quiet, the passes and the stopwatch. `PauseActivity` only draws what is asked for here. */
 class PauseActivityControl(
     private val clock: PhoneClock,
     private val otherSound: OtherSound,
+    private val newReading: suspend () -> ReadingRun,
     private val openScreen: () -> Unit,
 ) : PauseControl {
 
@@ -44,8 +46,8 @@ class PauseActivityControl(
         get() = currentPause.value?.takeIf { it === lastDrawn }?.app
 
     override suspend fun show(app: String, dueSinceMillis: Long) {
-        val pause = AskedPause(app, dueSinceMillis)
-        currentPause.value = pause
+        val pause = AskedPause(app, dueSinceMillis, newReading())
+        currentPause.getAndUpdate { pause }?.reading?.end()
         val wasPlaying = otherSound.isPlaying
         // A video that still plays when it is covered goes on in a small window over the pause.
         if (startQuiet(pause) && wasPlaying) delay(TIME_TO_STOP_MILLIS)
@@ -53,7 +55,7 @@ class PauseActivityControl(
     }
 
     override fun hide() {
-        currentPause.value = null
+        currentPause.getAndUpdate { null }?.reading?.end()
         endQuiet()
     }
 
@@ -64,6 +66,7 @@ class PauseActivityControl(
     fun drawn(pause: AskedPause) {
         if (pause !== currentPause.value) return
         lastDrawn = pause
+        pause.reading.seen()
         if (pause.dueSinceMillis == lastTimedDueSinceMillis) return
         lastTimedDueSinceMillis = pause.dueSinceMillis
         times.update { it.plus(clock.wallMillis() - pause.dueSinceMillis) }
@@ -71,7 +74,9 @@ class PauseActivityControl(
 
     /** The screen that drew this pause was left. A pause asked for since then goes on. */
     fun left(pause: AskedPause) {
-        if (currentPause.compareAndSet(pause, null)) endQuiet()
+        if (!currentPause.compareAndSet(pause, null)) return
+        pause.reading.end()
+        endQuiet()
     }
 
     /** The user turns away from the chosen app. Its video must not start again behind them. Call this before the end. */
@@ -83,8 +88,10 @@ class PauseActivityControl(
         }
     }
 
+    /** The way out to the chosen app, once the verse is read. */
     fun open() {
         val pause = currentPause.value ?: return
+        if (!pause.reading.now.value.isDone) return
         // The pass comes first, so the watcher never sees the app without a pause and without a pass.
         currentPasses.update { it.grant(pause.app, clock.sinceStartMillis(), PASS_MILLIS) }
         hide()
@@ -112,10 +119,11 @@ class PauseActivityControl(
         }
     }
 
-    private companion object {
-        const val PASS_MILLIS = 15 * 60_000L
+    companion object {
+        const val PASS_MINUTES = 15
+        private const val PASS_MILLIS = PASS_MINUTES * 60_000L
 
         /** YouTube stopped 17 ms after it was asked on a Galaxy M32. The rest is room for slower phones and apps. */
-        const val TIME_TO_STOP_MILLIS = 150L
+        private const val TIME_TO_STOP_MILLIS = 150L
     }
 }

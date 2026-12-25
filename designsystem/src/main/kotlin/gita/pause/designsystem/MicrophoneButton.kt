@@ -91,8 +91,11 @@ private fun CountingRing(look: MicrophoneLook.Counting) {
     }
     Box(ring, Alignment.Center) {
         // Very large text would grow out of the ring.
-        val size = with(LocalDensity.current) { minOf(TextStyles.headline.fontSize.toDp(), 40.dp).toSp() }
-        Text("${look.seconds}", color = colours.ink, style = TextStyles.headline.copy(fontSize = size))
+        val number = with(LocalDensity.current) {
+            val size = minOf(TextStyles.headline.fontSize.toDp(), 40.dp)
+            TextStyles.headline.copy(fontSize = size.toSp(), lineHeight = (size * 1.25f).toSp())
+        }
+        Text("${look.seconds}", color = colours.ink, style = number)
     }
 }
 

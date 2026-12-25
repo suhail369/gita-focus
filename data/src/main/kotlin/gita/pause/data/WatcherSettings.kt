@@ -2,13 +2,10 @@ package gita.pause.data
 
 import android.content.Context
 import androidx.datastore.core.DataStore
-import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.MutablePreferences
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -56,14 +53,7 @@ class WatcherSettings(private val file: DataStore<Preferences>) : WatcherMemory 
         fun on(context: Context): WatcherSettings =
             on(CoroutineScope(Dispatchers.IO + SupervisorJob())) { context.preferencesDataStoreFile("watcher") }
 
-        /** A damaged file would stop the app at every start, so an empty one takes its place. */
-        internal fun on(scope: CoroutineScope, file: () -> File) = WatcherSettings(
-            PreferenceDataStoreFactory.create(
-                corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
-                scope = scope,
-                produceFile = file,
-            ),
-        )
+        internal fun on(scope: CoroutineScope, file: () -> File) = WatcherSettings(settingsFile(scope, file))
 
         private val PROTECTION_ON = booleanPreferencesKey("protection_on")
         private val CHOSEN_APP = stringPreferencesKey("chosen_app")

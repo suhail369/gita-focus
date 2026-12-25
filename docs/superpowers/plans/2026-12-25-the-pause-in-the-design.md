@@ -51,37 +51,37 @@ Saving which verses were read, the daily limit, the next verse, and bringing bac
 | `ReadingEffect` | `StartListening(language)`, `StopListening` |
 | `Reading.after(event)` | `ReadingChange(reading, effects)` |
 
-- [ ] Tests first: every row of the table in section 5 that concerns reading, every rule of section 6, and Review Focus 3. Then the code. Commit.
+- [x] Tests first: every row of the table in section 5 that concerns reading, every rule of section 6, and Review Focus 3. Then the code. Commit.
 
 ### Task 2: The microphone question is not another app (`domain`)
 
-- [ ] Test first in `FrontAppStateTest`: with a pause open over app A, `GrantPermissionsActivity` comes up and goes away; `front.behind` stays A and the pause rule leaves the pause alone. Then the code in `FrontAppState.kt`. Commit.
+- [x] Test first in `FrontAppStateTest`: with a pause open over app A, `GrantPermissionsActivity` comes up and goes away; `front.behind` stays A and the pause rule leaves the pause alone. Then the code in `FrontAppState.kt`. Commit.
 
 ### Task 3: One microphone, two judges (`speech`)
 
 **Files:** create `ListeningSession.kt`, `ScreenReaderSpeech.kt`; test `ListeningSessionTest.kt`.
 
-- [ ] Tests first: words from several stretches are joined; without the language `text` is null; a failure turns `text` to null and the voice goes on; a listener that ends by itself is started again; leaving lets go of the microphone. Then the code. Commit.
+- [x] Tests first: words from several stretches are joined; without the language `text` is null; a failure turns `text` to null and the voice goes on; a listener that ends by itself is started again; leaving lets go of the microphone. Then the code. Commit.
 
 ### Task 4: The look (`designsystem`)
 
 **Files:** create the module with `Colours.kt`, `Space.kt`, `Corners.kt`, `TextStyles.kt`, `GitaTheme.kt`, the parts `PauseButton.kt`, `QuietButton.kt`, `MicrophoneButton.kt`, `ChoiceSwitch.kt`, `AppTile.kt`, two typefaces with their licences and four icons.
 
-- [ ] Test first: every text colour reaches 4.5:1 on what it stands on, in light and dark. Then the tokens and parts. Commit.
+- [x] Test first: every text colour reaches 4.5:1 on what it stands on, in light and dark. Then the tokens and parts. Commit.
 
 ### Task 5: The pause screen (`features/pause`)
 
 **Files:** create `PauseState.kt`, `PauseEvent.kt`, `PauseTexts.kt`, `VerseCard.kt`, `VerseText.kt`, `PauseControls.kt`, rewrite `PauseScreen.kt`; both string files; `docs/STRINGS.md`; screen tests in `src/androidTest`.
 
-- [ ] Screen tests for the eight states: which words, which buttons work, touch targets of 48 dp, everything in reach at 200% with 70 words, language tags for TalkBack. Commit.
+- [x] Screen tests for the eight states: which words, which buttons work, touch targets of 48 dp, everything in reach at 200% with 70 words, language tags for TalkBack. Commit.
 
 ### Task 6: Everything connected (`app`, `data`)
 
 **Files:** create `app/ReadingRun.kt`, `data/SampleVerse.kt`, `data/ReadingSettings.kt`, `domain/ReadingMemory.kt`; change `PauseActivityControl.kt`, `PauseActivity.kt`, `AppGraph.kt`, `MainActivity.kt` and the test screen, which gets a row to download each language.
 
-- [ ] Tests first: Open does nothing before the verse is read; a pause that ends stops listening; time only counts while the pause is on the screen; the sample verse equals the text in the brief. Then the code. Commit.
+- [x] Tests first: Open does nothing before the verse is read; a pause that ends stops listening; time only counts while the pause is on the screen; the sample verse equals the text in the brief. Then the code. Commit.
 
 ### Task 7: Compare and check
 
-- [ ] On the emulator: the eight states beside Figma, dark, Hindi, 200% text, 384 dp wide, turned sideways. A pause over a real app, read silently, with Open and with Close. The microphone question answered with yes and with no.
-- [ ] `./gradlew check` and a release build that starts. README and `CLAUDE.md` match the code. Commit.
+- [x] On the emulator: the eight states beside Figma, dark, Hindi, 200% text, 384 dp wide, turned sideways. A pause over a real app, read silently, with Open and with Close. The microphone question answered with yes and with no.
+- [x] `./gradlew check` and a release build that starts. README and `CLAUDE.md` match the code. Commit.

@@ -14,7 +14,12 @@ import androidx.compose.ui.unit.dp
 
 /** A way out that does not ask for attention, such as "I can't speak now". */
 @Composable
-fun QuietButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun QuietButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    align: TextAlign = TextAlign.Center,
+) {
     Surface(
         onClick = onClick,
         modifier = modifier.heightIn(min = 48.dp),
@@ -23,7 +28,7 @@ fun QuietButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
         contentColor = GitaTheme.colours.blue,
     ) {
         Box(Modifier.padding(horizontal = Space.s16), Alignment.Center) {
-            Text(text, Modifier.padding(top = 2.dp), style = TextStyles.bodyStrong, textAlign = TextAlign.Center)
+            Text(text, Modifier.padding(top = 2.dp), style = TextStyles.bodyStrong, textAlign = align)
         }
     }
 }

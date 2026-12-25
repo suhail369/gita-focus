@@ -6,7 +6,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
-/** Material 3 as it comes. Suhail's own design replaces it in Milestone 3. */
+/** Material 3 as it comes, for the test screen only. The screens of Milestone 4 replace it. */
 @Composable
 fun PlainTheme(content: @Composable () -> Unit) {
     MaterialTheme(

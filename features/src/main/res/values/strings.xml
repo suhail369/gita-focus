@@ -1,9 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pause_title">Pause</string>
-    <string name="pause_app_opened">You opened %1$s.</string>
-    <string name="pause_open">Open</string>
+    <string name="pause_app_opened">You opened %1$s</string>
+    <string name="pause_verse_language">Verse language</string>
+    <string name="pause_verse_place">Verse %1$d.%2$d, number %3$d of %4$d</string>
+    <string name="pause_read_aloud">Read this aloud</string>
+    <string name="pause_read_silently">Read this silently</string>
+    <string name="pause_verse_read">Verse read</string>
+    <string name="pause_tap_and_read_hindi">Tap, then read the Hindi words</string>
+    <string name="pause_tap_and_read_english">Tap, then read the English words</string>
+    <string name="pause_listening">Listening</string>
+    <string name="pause_hearing_you">Hearing you. Keep going</string>
+    <string name="pause_nothing_heard">I heard nothing. Hold the phone closer, then tap again</string>
+    <string name="pause_too_noisy">It is loud here. Move closer and tap again, or read silently</string>
+    <string name="pause_once_more">Tap, then read it once more</string>
+    <string name="pause_seconds_left">Seconds until you can open</string>
+    <plurals name="pause_microphone_off">
+        <item quantity="one">The microphone is off. You can open in %1$d second</item>
+        <item quantity="other">The microphone is off. You can open in %1$d seconds</item>
+    </plurals>
+    <string name="pause_open_or_leave">Open %1$s for %2$d minutes, or leave it closed</string>
+    <string name="pause_cannot_speak">I can’t speak now</string>
+    <string name="pause_silently">Read silently</string>
+    <string name="pause_aloud_instead">Read aloud instead</string>
+    <string name="pause_turn_microphone_on">Turn the microphone on</string>
+    <string name="pause_start_listening">Start listening</string>
+    <string name="pause_stop_listening">Stop listening</string>
     <string name="pause_close">Close</string>
+    <string name="pause_open">Open</string>
 
     <string name="test_title">Pause test</string>
     <string name="test_protection">Protection</string>
@@ -31,6 +54,15 @@
     <string name="test_open_settings">Open settings</string>
     <string name="test_open_app_info">Open app info</string>
     <string name="test_allow">Allow</string>
+    <string name="test_words_hindi">Hindi words light up</string>
+    <string name="test_words_english">English words light up</string>
+    <string name="test_words_ready">Ready. Works without internet.</string>
+    <string name="test_words_missing">Google’s speech service on this phone has to fetch this language once.</string>
+    <string name="test_words_coming">Downloading.</string>
+    <string name="test_words_percent">Downloading, %1$d%%.</string>
+    <string name="test_words_impossible">Not possible on this phone. Hearing your voice is enough here.</string>
+    <string name="test_words_failed">The download did not work.</string>
+    <string name="test_download">Download</string>
     <string name="test_timed_opens">Timed opens</string>
     <string name="test_openings">%1$d of %2$d under 1 second, slowest %3$.1f s.</string>
     <string name="test_openings_goal">The goal is 50 opens, with 19 in 20 under 1 second.</string>

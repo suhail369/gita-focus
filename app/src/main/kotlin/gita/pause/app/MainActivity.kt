@@ -39,6 +39,7 @@ class MainActivity : ComponentActivity() {
             PlainTheme {
                 val record by graph.memory.record.collectAsStateWithLifecycle(initialValue = null)
                 val running by WatcherService.running.collectAsStateWithLifecycle()
+                val languages by graph.languageDownloads.languages.collectAsStateWithLifecycle()
                 val openings by graph.pauseControl.openingTimes.collectAsStateWithLifecycle()
                 TestScreen(
                     state = TestScreenState(
@@ -46,6 +47,7 @@ class MainActivity : ComponentActivity() {
                         watcherRunning = running,
                         switches = switchesOn ?: return@PlainTheme,
                         hasPopUpSwitch = hasPopUpSwitch(brand = Build.BRAND, maker = Build.MANUFACTURER),
+                        languages = languages,
                         openings = openings.summary(),
                     ),
                     onEvent = ::act,
@@ -65,6 +67,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         switchesOn = phoneSwitches.read()
+        graph.languageDownloads.lookAgain()
     }
 
     private fun act(event: TestScreenEvent) {
@@ -76,6 +79,7 @@ class MainActivity : ComponentActivity() {
             TestScreenEvent.AllowNotifications -> allowNotifications()
             TestScreenEvent.OpenBattery -> phoneSwitches.openBattery()
             TestScreenEvent.OpenAppInfo -> phoneSwitches.openAppInfo()
+            is TestScreenEvent.FetchLanguage -> graph.languageDownloads.start(event.language)
             TestScreenEvent.TimeAgain -> graph.pauseControl.startTimingAgain()
         }
     }

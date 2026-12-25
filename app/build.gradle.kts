@@ -46,6 +46,7 @@ androidComponents {
 
 dependencies {
     implementation(project(":data"))
+    implementation(project(":designsystem"))
     implementation(project(":domain"))
     implementation(project(":features"))
     implementation(project(":speech"))

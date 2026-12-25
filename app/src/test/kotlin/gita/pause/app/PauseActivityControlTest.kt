@@ -1,8 +1,19 @@
 package gita.pause.app
 
+import gita.pause.domain.HeardSoFar
+import gita.pause.domain.Listening
 import gita.pause.domain.OpeningTimes
 import gita.pause.domain.PhoneClock
+import gita.pause.domain.Reading
+import gita.pause.domain.ReadingStep
+import gita.pause.domain.ReadingStep.Hint
+import gita.pause.domain.Verse
+import gita.pause.domain.VerseLanguage
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.advanceTimeBy
@@ -21,7 +32,8 @@ class PauseActivityControlTest {
     private val clock = SetClock()
     private val otherSound = PretendOtherSound()
     private var timesOpened = 0
-    private val control = PauseActivityControl(clock, otherSound) { timesOpened++ }
+    private var step: ReadingStep = ReadingStep.ToRead(Hint.Start)
+    private val control = control { timesOpened++ }
 
     @Test
     fun `a pause counts as showing only once it is drawn`() {
@@ -103,6 +115,7 @@ class PauseActivityControlTest {
     @Test
     fun `open ends the pause and gives that app alone 15 minutes`() {
         clock.sinceStart = 5_000
+        step = READ
         control.drawn(ask(dueSinceMillis = 1_000))
         control.open()
 
@@ -115,7 +128,30 @@ class PauseActivityControlTest {
     }
 
     @Test
+    fun `open does nothing before the verse is read`() {
+        val pause = ask(dueSinceMillis = 1_000)
+        control.drawn(pause)
+        control.open()
+
+        assertSame(pause, control.asked.value)
+        assertFalse(control.passes.value.covers(CHOSEN, nowMillis = 0))
+    }
+
+    @Test
+    fun `reading ends with the pause, however it ends`() {
+        val hidden = ask(dueSinceMillis = 1_000)
+        control.hide()
+        val left = ask(dueSinceMillis = 1_000)
+        control.left(left)
+        val replaced = ask(dueSinceMillis = 1_000)
+        val open = ask(dueSinceMillis = 1_000)
+
+        assertEquals(listOf(true, true, true, false), listOf(hidden, left, replaced, open).map { it.reading.hasEnded })
+    }
+
+    @Test
     fun `a tap on open that comes too late gives no pass`() {
+        step = READ
         control.drawn(ask(dueSinceMillis = 1_000))
         control.hide()
         control.open()
@@ -125,7 +161,7 @@ class PauseActivityControlTest {
 
     @Test
     fun `other sound goes quiet before the pause opens`() = runTest {
-        val control = PauseActivityControl(clock, otherSound) { otherSound.asked += "pause opens" }
+        val control = control { otherSound.asked += "pause opens" }
         control.show(CHOSEN, dueSinceMillis = 1_000)
 
         assertEquals(listOf("quiet", "pause opens"), otherSound.asked)
@@ -183,6 +219,7 @@ class PauseActivityControlTest {
 
     @Test
     fun `open lets other sound go on`() {
+        step = READ
         control.drawn(ask(dueSinceMillis = 1_000))
         control.open()
 
@@ -247,9 +284,18 @@ class PauseActivityControlTest {
         assertEquals("quiet", otherSound.asked.last())
     }
 
+    private fun control(openScreen: () -> Unit) = PauseActivityControl(clock, otherSound, ::newReading, openScreen)
+
+    private suspend fun newReading() =
+        ReadingRun(Reading(VERSE, VerseLanguage.English, step), NoSound, clock, CoroutineScope(Job()))
+
     private fun ask(dueSinceMillis: Long): AskedPause {
         runBlocking { control.show(CHOSEN, dueSinceMillis) }
         return checkNotNull(control.asked.value)
+    }
+
+    private object NoSound : Listening {
+        override fun listen(language: VerseLanguage): Flow<HeardSoFar> = emptyFlow()
     }
 
     private class PretendOtherSound : OtherSound {
@@ -268,6 +314,8 @@ class PauseActivityControlTest {
     }
 
     private companion object {
+        val VERSE = Verse(2, 47, sanskrit = "क", meaningHi = "एक दो", meaningEn = "one two")
+        val READ = ReadingStep.Done(matched = emptySet())
         const val CHOSEN = "chosen.app"
         const val OTHER = "other.app"
     }

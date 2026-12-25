@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import gita.pause.domain.VerseLanguage
 import gita.pause.features.R
 
 /** Milestone 1's plain screen for trying the pause on real phones. Suhail's design replaces it. */
@@ -39,6 +40,8 @@ fun TestScreen(state: TestScreenState, onEvent: (TestScreenEvent) -> Unit) {
             AppChoice(state.record.chosenApp, onEvent)
             HorizontalDivider()
             SwitchRows(state, onEvent)
+            HorizontalDivider()
+            state.languages.forEach { (language, onPhone) -> LanguageRow(language, onPhone, onEvent) }
             HorizontalDivider()
             ButtonRow(
                 title = R.string.test_timed_opens,
@@ -95,6 +98,22 @@ private fun SwitchRows(state: TestScreenState, onEvent: (TestScreenEvent) -> Uni
         ButtonRow(R.string.test_pop_ups, stringResource(R.string.test_pop_ups_text), R.string.test_open_app_info) {
             onEvent(TestScreenEvent.OpenAppInfo)
         }
+    }
+}
+
+/** The download is large and uses mobile data, so it only starts when the user asks for it. */
+@Composable
+private fun LanguageRow(language: VerseLanguage, onPhone: LanguageOnPhone, onEvent: (TestScreenEvent) -> Unit) {
+    val title = when (language) {
+        VerseLanguage.Hindi -> R.string.test_words_hindi
+        VerseLanguage.English -> R.string.test_words_english
+    }
+    if (onPhone.canBeFetched) {
+        ButtonRow(title, languageText(onPhone), R.string.test_download) {
+            onEvent(TestScreenEvent.FetchLanguage(language))
+        }
+    } else {
+        ListItem(supportingContent = { Text(languageText(onPhone)) }) { Text(stringResource(title)) }
     }
 }
 
