@@ -70,7 +70,7 @@ for i in $(seq 50); do [ $((i % 2)) = 0 ] && adb shell am force-stop com.google.
 
 | # | Do this | What should happen | What happened |
 |---|---|---|---|
-| 18 | Restart the phone and unlock it. Do not open **Pause test**. Wait one minute, then tap Instagram | The pause appears | |
+| 18 | Restart the phone and unlock it. Do not open **Pause test**. Wait one minute, then tap Instagram | The pause appears | OK with YouTube. Protection started by itself 50 seconds after unlocking. The pause was in front 0.6 s after YouTube. Pause test was not opened, and nothing crashed |
 
 ### G. WhatsApp calls, about 5 minutes
 
@@ -110,3 +110,4 @@ Turn **Protection** off in **Pause test**. Check that **Don't keep activities** 
 
 - **The Battery button opens the wrong place on this Samsung.** It shows "Apps not optimised (0)", without our app in it. The app info page leads to the right switch. To be fixed in the app.
 - **The test screen does not say that a 15-minute wait is running.** After Open, the chosen app shows no pause for 15 minutes, which looks like a fault to someone testing.
+- **After a restart, nothing is paused for the first 50 seconds or so.** Android tells our app that the phone has started only some time after the unlock, and protection starts within a second of that. The other phones will show whether this differs by brand.
