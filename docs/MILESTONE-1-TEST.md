@@ -1,0 +1,109 @@
+# Milestone 1: blocking test
+
+Section 16 of the brief says what has to pass, on at least three phone brands. If any row fails on any brand, we stop and look at the options.
+
+| Phone | Android | Memory | Status |
+|---|---|---|---|
+| Samsung Galaxy M32 (SM-M325F) | 13, One UI 5.1, security patch May 2025 | 4 GB | Test app installed on 25 December 2026. Tests below |
+| vivo, or iQOO | | | No phone yet |
+| Xiaomi, Redmi or POCO, or else OPPO or realme | | | No phone yet |
+
+Write what you saw in the last column. "OK" is enough when it matches. When it does not, write what happened instead.
+
+## Samsung Galaxy M32
+
+The names in steps 1 to 4, and the pages from **Background usage limits** on, were read from this phone. The phone locked before the others could be checked: **Battery and device care**, **Developer options**, **Don't keep activities** and **Auto rotate** are Samsung's usual names. If one differs, write down what your phone says.
+
+### A. Set up, about 3 minutes
+
+| # | Do this | What should happen | What happened |
+|---|---|---|---|
+| 1 | Open **Pause test**. Beside "Usage access", tap **Open settings**. Turn on **Allow usage tracking**. Go back | "Usage access" says On | |
+| 2 | Beside "Display over other apps", tap **Open settings**. Samsung calls this page **Appear on top**. Turn on **Pause test**. Go back | "Display over other apps" says On | |
+| 3 | Beside "Notifications", tap **Allow**, then **Allow** again | "Notifications" says On | |
+| 4 | Leave the app. Hold the **Pause test** icon, tap **App info** (the "i"), then **Battery**, then **Unrestricted**. Do not use the Battery button inside the app. On this phone it opens a list that does not show our app | "Unrestricted" is selected | |
+| 5 | Open the phone's Settings, **Battery and device care**, **Battery**, **Background usage limits**, **Never auto sleeping apps**. Add **Pause test** | "Pause test" is in the list | |
+| 6 | Back in **Pause test**, choose **Instagram** and turn on **Protection** | It says "On." and a notice says "Protection is on" | |
+
+### B. First look, about 2 minutes
+
+Do not tap Open yet. It lets Instagram stay open for 15 minutes, and part C needs the pause.
+
+| # | Do this | What should happen | What happened |
+|---|---|---|---|
+| 7 | Go to the home screen and tap Instagram | "You opened Instagram." covers the screen within about a second | |
+| 8 | Tap **Close** | The home screen. Instagram does not flash up | |
+| 9 | Tap Instagram again, then swipe back | The home screen. Instagram does not flash up | |
+| 10 | Tap Instagram again, swipe up to go home, then tap Instagram once more | The pause appears again | |
+
+### C. 50 timed opens, about 3 minutes
+
+Claude runs this from the Mac. Keep the phone plugged in and unlocked, and do not touch it. This phone locks after 30 seconds without a touch, so the command presses Home each time, which counts as one. Every second open starts Instagram from nothing, so finish any post you are writing first.
+
+| # | Do this | What should happen | What happened |
+|---|---|---|---|
+| 11 | In **Pause test**, beside "Timed opens", tap **Start again**. Then tell Claude to start | "Timed opens" shows at least 48 of 50 under 1 second, and "Goal reached." | |
+
+```bash
+for i in $(seq 50); do [ $((i % 2)) = 0 ] && adb shell am force-stop com.instagram.android; adb shell monkey -p com.instagram.android -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 2; adb shell input keyevent KEYCODE_HOME; sleep 0.5; done
+```
+
+### D. Going on to the app, about 17 minutes
+
+| # | Do this | What should happen | What happened |
+|---|---|---|---|
+| 12 | In **Pause test**, choose **YouTube**. Go home, tap YouTube, then tap **Open** | YouTube opens and stays | |
+| 13 | Go home and tap YouTube again | No pause | |
+| 14 | Keep watching YouTube until 15 minutes have passed since you tapped Open | The pause appears by itself | |
+
+### E. Turning the phone, and strict memory, about 3 minutes
+
+| # | Do this | What should happen | What happened |
+|---|---|---|---|
+| 15 | In **Pause test**, choose **Instagram**. Turn on Auto rotate. Open Instagram and turn the phone sideways while the pause shows | The pause stays and turns with the phone | |
+| 16 | In Settings, **Developer options**, turn on **Don't keep activities**. Repeat steps 7 to 10 | The same results as before | |
+| 17 | Turn **Don't keep activities** off again | It is off | |
+
+### F. Restart, about 3 minutes
+
+| # | Do this | What should happen | What happened |
+|---|---|---|---|
+| 18 | Restart the phone and unlock it. Do not open **Pause test**. Wait one minute, then tap Instagram | The pause appears | |
+
+### G. WhatsApp calls, about 5 minutes
+
+You need a second person or phone to call you on WhatsApp.
+
+| # | Do this | What should happen | What happened |
+|---|---|---|---|
+| 19 | Open Instagram so the pause shows. Receive a WhatsApp call | It rings, you see it, and you can answer | |
+| 20 | Open Instagram, tap **Open**, and receive a call while Instagram shows | It rings, you see it, and you can answer | |
+| 21 | In **Pause test**, choose **WhatsApp**. Go home and receive a call | It rings, you can answer, and no pause covers the call | |
+| 22 | Lock the phone and receive a call, with WhatsApp still chosen | It rings, you can answer, and no pause covers the call | |
+
+### H. One night with battery saver
+
+| # | Do this | What should happen | What happened |
+|---|---|---|---|
+| 23 | In the evening, choose **Instagram** in **Pause test**. Write down the number in "Stopped by the phone" | You have a number | |
+| 24 | Turn on **Power saving** in the phone's Battery page. Unplug the phone and leave it overnight | | |
+| 25 | In the morning, tap Instagram **before** you open **Pause test**. Opening our app would start a stopped watcher again and hide a failure | The pause appears | |
+| 26 | Now open **Pause test** | "Stopped by the phone" shows the same number as last night | |
+| 27 | Turn **Power saving** off | It is off | |
+
+### I. Payment apps, waiting
+
+Google Pay, PhonePe, Paytm and BHIM are not on this phone, so this part cannot be done here yet. It fits best on a phone where you already pay with them. You make every payment yourself.
+
+| # | Do this | What should happen | What happened |
+|---|---|---|---|
+| 28 | With protection on, open Google Pay, PhonePe, Paytm, BHIM and one bank app, one at a time. Make a small payment in each | Each works as usual, with no warning and no pause | |
+| 29 | Tap **Open** on a pause and stay in that app. When the 15 minutes end, switch to a payment app at that moment. Try five times | The pause never stays over the payment app | |
+
+### When you are finished
+
+Turn **Protection** off in **Pause test**. Check that **Don't keep activities** and **Power saving** are off. You can turn off **USB debugging** in Developer options too.
+
+## Found while preparing
+
+- **The Battery button opens the wrong place on this Samsung.** It shows "Apps not optimised (0)", without our app in it. The app info page leads to the right switch. To be fixed in the app.
