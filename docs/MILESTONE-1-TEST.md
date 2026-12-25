@@ -62,7 +62,7 @@ for i in $(seq 50); do [ $((i % 2)) = 0 ] && adb shell am force-stop com.google.
 
 | # | Do this | What should happen | What happened |
 |---|---|---|---|
-| 15 | In **Pause test**, choose **Instagram**. Turn on Auto rotate. Open Instagram and turn the phone sideways while the pause shows | The pause stays and turns with the phone | |
+| 15 | In **Pause test**, choose **Instagram**. Turn on Auto rotate. Open Instagram and turn the phone sideways while the pause shows | The pause stays and turns with the phone | OK with YouTube. The pause turned sideways and back and stayed in front. Close and Open were both free, next to a small window with a stopped video |
 | 16 | In Settings, **Developer options**, turn on **Don't keep activities**. Repeat steps 7 to 10 | The same results as before | |
 | 17 | Turn **Don't keep activities** off again | It is off | |
 
