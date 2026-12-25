@@ -19,4 +19,5 @@ rootProject.name = "gita-focus"
 include(":app")
 include(":data")
 include(":domain")
+include(":features")
 include(":watcher")

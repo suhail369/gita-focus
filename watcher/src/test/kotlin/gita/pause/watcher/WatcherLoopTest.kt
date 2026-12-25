@@ -56,6 +56,33 @@ class WatcherLoopTest {
     }
 
     @Test
+    fun `a pause on its way is called off when a payment app comes up`() = runTest {
+        val phone = PretendPhone(testScheduler).apply { letsPauseOpen = false }
+        watch(phone)
+        phone.resume(CHOSEN)
+        pass(500)
+        assertEquals(CHOSEN, phone.onItsWay)
+
+        phone.resume(PAYMENT)
+        pass(500)
+
+        assertNull(phone.onItsWay)
+    }
+
+    @Test
+    fun `a pause on its way is not called off by its own screen coming up`() = runTest {
+        val phone = PretendPhone(testScheduler).apply { letsPauseOpen = false }
+        watch(phone)
+        phone.resume(CHOSEN)
+        pass(500)
+
+        phone.resume(OURS)
+        pass(500)
+
+        assertEquals(CHOSEN, phone.onItsWay)
+    }
+
+    @Test
     fun `one tick is enough`() = runTest {
         val phone = PretendPhone(testScheduler)
         watch(phone)

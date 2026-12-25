@@ -1,13 +1,16 @@
 package gita.pause.data
 
+import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStoreFile
 import gita.pause.domain.WatcherMemory
 import gita.pause.domain.WatcherRecord
 import kotlinx.coroutines.flow.Flow
@@ -43,11 +46,14 @@ class WatcherSettings(private val file: DataStore<Preferences>) : WatcherMemory 
         file.edit { change(it) }
     }
 
-    private companion object {
-        val PROTECTION_ON = booleanPreferencesKey("protection_on")
-        val CHOSEN_APP = stringPreferencesKey("chosen_app")
-        val LAST_ALIVE_AT = longPreferencesKey("last_alive_at")
-        val TIMES_STOPPED = intPreferencesKey("times_stopped")
-        val OPEN_BLOCKED = booleanPreferencesKey("open_blocked")
+    companion object {
+        fun on(context: Context): WatcherSettings =
+            WatcherSettings(PreferenceDataStoreFactory.create { context.preferencesDataStoreFile("watcher") })
+
+        private val PROTECTION_ON = booleanPreferencesKey("protection_on")
+        private val CHOSEN_APP = stringPreferencesKey("chosen_app")
+        private val LAST_ALIVE_AT = longPreferencesKey("last_alive_at")
+        private val TIMES_STOPPED = intPreferencesKey("times_stopped")
+        private val OPEN_BLOCKED = booleanPreferencesKey("open_blocked")
     }
 }

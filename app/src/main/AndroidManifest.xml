@@ -1,8 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!--
+        Only because Android then lets an app in the background open a screen. The pause is a normal screen, and
+        nothing is ever drawn over another app.
+    -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
     <!-- Backup stays off until Milestone 4 writes the rules for what may be backed up. -->
     <application
+        android:name=".PauseApplication"
         android:allowBackup="false"
         android:label="@string/app_label"
         android:supportsRtl="true"
@@ -16,5 +23,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- In a task of its own, so that ending the pause uncovers the chosen app and never our own screens. -->
+        <activity
+            android:name=".PauseActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:taskAffinity="gita.pause.screen" />
     </application>
 </manifest>

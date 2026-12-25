@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A first draft in everyday Hindi. Suhail checks every string before a reader sees it. -->
+<resources>
+    <string name="pause_title">पॉज़</string>
+    <string name="pause_app_opened">आपने %1$s खोला।</string>
+    <string name="pause_open">खोलें</string>
+    <string name="pause_close">बंद करें</string>
+
+    <string name="test_title">पॉज़ टेस्ट</string>
+    <string name="test_protection">सुरक्षा</string>
+    <string name="test_protection_on">चालू है।</string>
+    <string name="test_protection_off">बंद है।</string>
+    <string name="test_protection_stopped">सुरक्षा रुक गई।</string>
+    <string name="test_last_seen">पिछली बार चलती दिखी: %1$s।</string>
+    <plurals name="test_times_stopped">
+        <item quantity="one">फ़ोन ने इसे %1$d बार रोका।</item>
+        <item quantity="other">फ़ोन ने इसे %1$d बार रोका।</item>
+    </plurals>
+    <string name="test_switch_missing">नीचे एक स्विच बंद है, इसलिए पॉज़ स्क्रीन नहीं खुल सकती।</string>
+    <string name="test_blocked">इस फ़ोन ने पॉज़ स्क्रीन को खुलने नहीं दिया।</string>
+    <string name="test_check_pop_ups">बैकग्राउंड पॉप-अप देखें।</string>
+    <string name="test_app_to_pause">किस ऐप से पहले पॉज़ आए</string>
+    <!-- The next two are Android's own names for these pages in Hindi. -->
+    <string name="test_usage_access">ऐप के इस्तेमाल से जुड़ा डेटा</string>
+    <string name="test_display_over_apps">दूसरे ऐप्लिकेशन के ऊपर दिखाएं</string>
+    <string name="test_notifications">सूचनाएं</string>
+    <string name="test_battery">बैटरी</string>
+    <string name="test_battery_text">इस ऐप को बिना रोक-टोक चलने दें।</string>
+    <string name="test_pop_ups">बैकग्राउंड पॉप-अप</string>
+    <string name="test_pop_ups_text">इस फ़ोन में इनका अलग स्विच है।</string>
+    <string name="test_on">चालू है</string>
+    <string name="test_off">बंद है</string>
+    <string name="test_open_settings">सेटिंग खोलें</string>
+    <string name="test_open_app_info">ऐप की जानकारी</string>
+    <string name="test_allow">अनुमति दें</string>
+    <string name="test_timed_opens">पॉज़ खुलने का समय</string>
+    <string name="test_openings">%2$d में से %1$d बार 1 सेकंड से कम, सबसे धीमा %3$.1f सेकंड।</string>
+    <string name="test_openings_goal">लक्ष्य: 50 बार खोलना, जिसमें 20 में से 19 बार 1 सेकंड से कम लगे।</string>
+    <string name="test_openings_passed">लक्ष्य पूरा हुआ।</string>
+    <string name="test_start_again">फिर से शुरू करें</string>
+</resources>

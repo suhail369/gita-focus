@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pause_title">Pause</string>
+    <string name="pause_app_opened">You opened %1$s.</string>
+    <string name="pause_open">Open</string>
+    <string name="pause_close">Close</string>
+
+    <string name="test_title">Pause test</string>
+    <string name="test_protection">Protection</string>
+    <string name="test_protection_on">On.</string>
+    <string name="test_protection_off">Off.</string>
+    <string name="test_protection_stopped">Protection stopped.</string>
+    <string name="test_last_seen">Last seen working %1$s.</string>
+    <plurals name="test_times_stopped">
+        <item quantity="one">Stopped by the phone %1$d time.</item>
+        <item quantity="other">Stopped by the phone %1$d times.</item>
+    </plurals>
+    <string name="test_switch_missing">A switch below is off, so no pause can open.</string>
+    <string name="test_blocked">This phone blocked the pause.</string>
+    <string name="test_check_pop_ups">Check Background pop-ups.</string>
+    <string name="test_app_to_pause">App to pause</string>
+    <string name="test_usage_access">Usage access</string>
+    <string name="test_display_over_apps">Display over other apps</string>
+    <string name="test_notifications">Notifications</string>
+    <string name="test_battery">Battery</string>
+    <string name="test_battery_text">Let this app run without limits.</string>
+    <string name="test_pop_ups">Background pop-ups</string>
+    <string name="test_pop_ups_text">This phone has its own switch for them.</string>
+    <string name="test_on">On</string>
+    <string name="test_off">Off</string>
+    <string name="test_open_settings">Open settings</string>
+    <string name="test_open_app_info">Open app info</string>
+    <string name="test_allow">Allow</string>
+    <string name="test_timed_opens">Timed opens</string>
+    <string name="test_openings">%1$d of %2$d under 1 second, slowest %3$.1f s.</string>
+    <string name="test_openings_goal">The goal is 50 opens, with 19 in 20 under 1 second.</string>
+    <string name="test_openings_passed">Goal reached.</string>
+    <string name="test_start_again">Start again</string>
+</resources>

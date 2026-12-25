@@ -77,8 +77,11 @@ class WatcherLoop(
 
     private fun leaveAlone(situation: PauseSituation) {
         unansweredShows = 0
+        val app = situation.front.app ?: return
         // A pass or a call can end long after the app was opened. The pause is only due from then on.
-        if (situation.front.app in situation.chosenApps) allowedAtMillis = host.clock.wallMillis()
+        if (app in situation.chosenApps) allowedAtMillis = host.clock.wallMillis()
+        // A pause may still be on its way. It must not open over the app that is in front now.
+        if (app != ownApp) host.pauseControl.hide()
     }
 
     private fun situation(record: WatcherRecord) = PauseSituation(

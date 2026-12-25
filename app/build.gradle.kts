@@ -45,7 +45,15 @@ androidComponents {
 }
 
 dependencies {
+    implementation(project(":data"))
+    implementation(project(":domain"))
+    implementation(project(":features"))
+    implementation(project(":watcher"))
+
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.material3)
     implementation(libs.activity.compose)
+    implementation(libs.lifecycle.runtime.compose)
+
+    testImplementation(libs.junit)
 }

@@ -24,8 +24,12 @@ internal class PretendPhone(private val time: TestCoroutineScheduler) :
     val aliveAt = mutableListOf<Long>()
     val blockedAfterShows = mutableListOf<Int>()
 
-    /** False imitates a phone that silently refuses to open the pause. */
+    /** False imitates a phone that refuses to open the pause, or is still busy opening it. */
     var letsPauseOpen = true
+
+    /** The app of a pause that was asked for and has not opened. */
+    var onItsWay: String? = null
+        private set
 
     private var events = listOf<AppEvent>()
     private var clockMovedBy = 0L
@@ -65,12 +69,15 @@ internal class PretendPhone(private val time: TestCoroutineScheduler) :
         if (letsPauseOpen) {
             showingFor = app
             resume(OURS)
+        } else {
+            onItsWay = app
         }
     }
 
     override fun hide() {
         hiddenAt += wallMillis()
         showingFor = null
+        onItsWay = null
     }
 
     override val record = MutableStateFlow(WatcherRecord(protectionOn = true, chosenApp = CHOSEN))
