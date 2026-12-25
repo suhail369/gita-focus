@@ -76,14 +76,14 @@ for i in $(seq 50); do [ $((i % 2)) = 0 ] && adb shell am force-stop com.google.
 
 You need a second person or phone to call you on WhatsApp.
 
-First try on 25 December 2026: six WhatsApp calls came in with protection on and YouTube chosen. Five were answered and none was covered by a pause. All of them came while the home screen was showing, so steps 19 to 22 are still open. The phone does report "ringing" the moment a WhatsApp call comes in, and our app holds the pause back on that signal.
+First try on 25 December 2026: six WhatsApp calls came in with protection on and YouTube chosen. Five were answered and none was covered by a pause. All of them came while the home screen was showing, so they do not count for steps 19 to 22. A second round, with the Mac opening the right screen before each call, gave the results in the table. The phone does report "ringing" the moment a WhatsApp call comes in, and our app holds the pause back on that signal.
 
 | # | Do this | What should happen | What happened |
 |---|---|---|---|
-| 19 | Open Instagram so the pause shows. Receive a WhatsApp call | It rings, you see it, and you can answer | |
-| 20 | Open Instagram, tap **Open**, and receive a call while Instagram shows | It rings, you see it, and you can answer | |
-| 21 | In **Pause test**, choose **WhatsApp**. Go home and receive a call | It rings, you can answer, and no pause covers the call | |
-| 22 | Lock the phone and receive a call, with WhatsApp still chosen | It rings, you can answer, and no pause covers the call | |
+| 19 | Open Instagram so the pause shows. Receive a WhatsApp call | It rings, you see it, and you can answer | OK with YouTube. The pause left the screen 0.1 s after the ringing began. Answered after 7 s. When the call ended, the pause came back over YouTube after 0.5 s |
+| 20 | Open Instagram, tap **Open**, and receive a call while Instagram shows | It rings, you see it, and you can answer | OK with YouTube. Answered, and YouTube came back afterwards. No pause |
+| 21 | In **Pause test**, choose **WhatsApp**. Go home and receive a call | It rings, you can answer, and no pause covers the call | OK. Answered, and no pause during or after the call |
+| 22 | Lock the phone and receive a call, with WhatsApp still chosen | It rings, you can answer, and no pause covers the call | Still open. The phone had been unlocked by fingerprint 3 s before the call, so this call came to the home screen. It was answered and no pause appeared |
 
 ### H. One night with battery saver
 
