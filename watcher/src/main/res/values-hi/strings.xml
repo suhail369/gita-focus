@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watcher_channel_on">सुरक्षा चालू है</string>
+    <string name="watcher_channel_stopped">सुरक्षा रुक गई</string>
+    <string name="watcher_on_title">सुरक्षा चालू है</string>
+    <string name="watcher_on_text">आपके चुने हुए ऐप से पहले पॉज़ स्क्रीन खुलेगी।</string>
+    <string name="watcher_stopped_title">सुरक्षा रुक गई</string>
+    <string name="watcher_stopped_text">फ़ोन ने इसे रोक दिया। फिर से चालू करने के लिए टैप करें।</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watcher_channel_on">Protection is on</string>
+    <string name="watcher_channel_stopped">Protection stopped</string>
+    <string name="watcher_on_title">Protection is on</string>
+    <string name="watcher_on_text">A pause opens before the app you chose.</string>
+    <string name="watcher_stopped_title">Protection stopped</string>
+    <string name="watcher_stopped_text">The phone stopped it. Tap to start it again.</string>
+</resources>
