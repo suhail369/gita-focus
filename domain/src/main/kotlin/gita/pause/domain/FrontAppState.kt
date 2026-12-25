@@ -16,7 +16,7 @@ class FrontAppState private constructor(
 
     /** `events` holds everything Android knows from `readFromMillis` up to now, in any order. */
     fun after(events: List<AppEvent>, nowMillis: Long, ownApp: String): FrontAppState {
-        val inOrder = events.sortedBy { it.atMillis }
+        val inOrder = events.filterNot { it.isPermissionQuestion }.sortedBy { it.atMillis }
         val nextReadFrom = maxOf(readFromMillis, nowMillis - READ_AGAIN_MILLIS)
         return FrontAppState(
             readFromMillis = nextReadFrom,
@@ -24,6 +24,13 @@ class FrontAppState private constructor(
             latest = settled.after(inOrder, ownApp),
         )
     }
+
+    /**
+     * Android's own question, such as the one about the microphone, stands on top of the app that asked. Taken for an
+     * app of its own, it would end the pause that needs the answer. The name is the same on every brand.
+     */
+    private val AppEvent.isPermissionQuestion: Boolean
+        get() = screen?.endsWith(".permission.ui.GrantPermissionsActivity") == true
 
     /** True when the phone's clock was set back so far that new changes would fall before the reading window. */
     fun clockWentBack(nowMillis: Long): Boolean = nowMillis < readFromMillis

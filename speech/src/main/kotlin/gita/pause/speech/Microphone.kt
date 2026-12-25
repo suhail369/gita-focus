@@ -5,6 +5,7 @@ import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
 import androidx.annotation.RequiresPermission
+import gita.pause.domain.MicrophoneUnavailable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -63,6 +64,3 @@ class Microphone {
         const val ENCODING = AudioFormat.ENCODING_PCM_16BIT
     }
 }
-
-/** The microphone was refused, is in use by a call, or is broken. The verse can then be read silently. */
-class MicrophoneUnavailable : Exception("The phone did not give the microphone")

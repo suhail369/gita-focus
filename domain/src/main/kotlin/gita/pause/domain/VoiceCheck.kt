@@ -1,7 +1,5 @@
 package gita.pause.domain
 
-import kotlin.math.roundToLong
-
 /**
  * Tells a voice from the noise of the room, for phones that cannot recognise words. A voice is whatever stands
  * clearly above the room, which is measured all the time, so a reader may start at once.
@@ -12,15 +10,19 @@ data class VoiceCheck(
     private val voicedLevels: Int = 0,
     private val loudInARow: Int = 0,
     private val levelsSinceVoice: Int = PAUSE_FOR_BREATH,
+    private val quietLevels: Int = 0,
 ) {
 
     val voicedMillis: Long get() = voicedLevels * MILLIS_PER_LEVEL
+
+    /** Time since the last voice, or since the start when there was none yet. */
+    val quietMillis: Long get() = quietLevels * MILLIS_PER_LEVEL
 
     /** Takes the level of the next 20 ms of sound. */
     fun after(levelDb: Float): VoiceCheck {
         val recent = (recentLevels + levelDb).takeLast(ROOM_LEVELS)
         val noise = recent.sorted()[(recent.size - 1) / 10]
-        val heard = copy(noiseDb = noise, recentLevels = recent)
+        val heard = copy(noiseDb = noise, recentLevels = recent, quietLevels = quietLevels + 1)
         return if (levelDb >= noise + ABOVE_ROOM_DB) heard.afterLoud() else heard.afterQuiet()
     }
 
@@ -32,8 +34,9 @@ data class VoiceCheck(
                 loudInARow = loud,
                 voicedLevels = voicedLevels + LOUD_TO_START + breathBeforeVoice(),
                 levelsSinceVoice = 0,
+                quietLevels = 0,
             )
-            else -> copy(loudInARow = loud, voicedLevels = voicedLevels + 1)
+            else -> copy(loudInARow = loud, voicedLevels = voicedLevels + 1, quietLevels = 0)
         }
     }
 
@@ -58,6 +61,3 @@ data class VoiceCheck(
         const val PAUSE_FOR_BREATH = 15
     }
 }
-
-/** 60% of the time it takes to read this many words aloud, at 2.3 words a second (brief, section 6). */
-fun voiceNeededMillis(words: Int): Long = (words * 0.6 / 2.3 * 1_000).roundToLong()

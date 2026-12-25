@@ -84,6 +84,18 @@ class FrontAppStateTest {
     }
 
     @Test
+    fun `Android's question about a permission is not another app`() {
+        val question = "com.android.permissioncontroller.permission.ui.GrantPermissionsActivity"
+        val asked = listOf(resumed(CHOSEN, 100), resumed(OURS, 210), paused(OURS, 300), resumed(ANDROID, 310, question))
+        val answered = asked + paused(ANDROID, 900, question) + resumed(OURS, 910)
+
+        assertEquals(CHOSEN, frontAfter(*asked.toTypedArray()).behind)
+        assertNull(frontAfter(*asked.toTypedArray()).app)
+        assertEquals(OURS, frontAfter(*answered.toTypedArray(), readAt = 1_000).app)
+        assertEquals(CHOSEN, frontAfter(*answered.toTypedArray(), readAt = 1_000).behind)
+    }
+
+    @Test
     fun `a late event takes its right place`() {
         val state = start
             .after(listOf(resumed(CHOSEN, 100), resumed(OURS, 500)), nowMillis = 600, ownApp = OURS)
@@ -154,5 +166,6 @@ class FrontAppStateTest {
         const val CHOSEN = "chosen.app"
         const val PAYMENT = "payment.app"
         const val OURS = "our.app"
+        const val ANDROID = "permission.app"
     }
 }

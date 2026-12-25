@@ -59,6 +59,15 @@ class VoiceCheckTest {
     }
 
     @Test
+    fun `the quiet is counted from the start, and again after every voice`() {
+        assertEquals(500, checkOf(levels(25, -65f)).quietMillis)
+        assertEquals(0, checkOf(levels(25, -65f) + levels(10, -30f)).quietMillis)
+        assertEquals(400, checkOf(levels(25, -65f) + levels(10, -30f) + levels(20, -65f)).quietMillis)
+        // A click is not a voice.
+        assertEquals(220, checkOf(levels(25, -65f) + levels(10, -30f) + levels(10, -65f) + levels(1, -30f)).quietMillis)
+    }
+
+    @Test
     fun `the noise of the room is known`() =
         assertEquals(-45f, checkOf(levels(25, -45f) + reading(voice = -30f, room = -45f)).noiseDb, 0f)
 

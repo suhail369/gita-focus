@@ -24,6 +24,20 @@ fun wordsOf(text: String, language: VerseLanguage): List<String> {
         .map { word -> spelling.fold(word) { spelled, rule -> rule.applyTo(spelled) } }
 }
 
+/**
+ * Where each word of [wordsOf] stands in the text, one place for one word, so that a heard word can light up in the
+ * text as it was written.
+ */
+fun wordPlaces(text: String, language: VerseLanguage): List<IntRange> {
+    val inAWord = when (language) {
+        VerseLanguage.Hindi -> hindiWord
+        VerseLanguage.English -> englishWord
+    }
+    return inAWord.findAll(text).map { it.range }
+        .filter { wordsOf(text.substring(it), language).isNotEmpty() }
+        .toList()
+}
+
 private class SpellingRule(pattern: String, private val replacement: String) {
     private val regex = Regex(pattern)
 
@@ -31,6 +45,10 @@ private class SpellingRule(pattern: String, private val replacement: String) {
 }
 
 private val notInAWord = Regex("[^\\p{L}\\p{M}\\p{N}]+")
+
+// The signs that the rules below take out of the middle of a word are part of it here.
+private val hindiWord = Regex("[\\p{L}\\p{M}\\p{N}\u200C\u200D]+")
+private val englishWord = Regex("[\\p{L}\\p{M}\\p{N}'’‘ʼ]+")
 
 private val hindiSigns = listOf(
     // The dot below, the visarga and the invisible joiners.

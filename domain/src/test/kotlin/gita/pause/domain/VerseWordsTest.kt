@@ -91,6 +91,21 @@ class VerseWordsTest {
         assertEquals(emptyList<String>(), wordsOf(" ... ।", Hindi))
     }
 
+    @Test
+    fun `every word knows its place in the text`() {
+        assertPlaces(English, "“Don't,” she said: it's twenty-six.", "Don't", "she", "said", "it's", "twenty", "six")
+        assertPlaces(Hindi, "दुःख से, क\u094D\u200Dया? सुख-दुःख।", "दुःख", "से", "क\u094D\u200Dया", "सुख", "दुःख")
+        assertPlaces(English, " ’ ... ")
+    }
+
+    private fun assertPlaces(language: VerseLanguage, text: String, vararg words: String) {
+        val inText = wordPlaces(text, language).map { text.substring(it) }
+
+        assertEquals(words.toList(), inText)
+        // The places and the words must go together one by one, or the wrong word lights up.
+        assertEquals(wordsOf(text, language), inText.flatMap { wordsOf(it, language) })
+    }
+
     private fun assertSame(language: VerseLanguage, vararg pairs: Pair<String, String>) = pairs.forEach { (one, other) ->
         assertEquals("$one = $other", wordsOf(other, language), wordsOf(one, language))
     }
